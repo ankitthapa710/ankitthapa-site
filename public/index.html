@@ -219,6 +219,14 @@
       in Nepal. I also teach intro physics labs as a TA, and I spend a lot of
       my free time reading books, learning random things and writing them down here.
     </p>
+    <p>
+      The glowing ball of stars you see in the background is a Globular Cluster,
+      a dense group of very old stars held together by gravity. It is drawn by
+      code, not a photo of a real one, so it doesn't have a name. If you watch it
+      for a while, you will see that it is slowly rotating. Our galaxy has a giant
+      black hole at its center, but most Globular Clusters are not known to have
+      one. There are around 157 of them known around our galaxy.
+    </p>
 
     <section>
       <h2>Now</h2>
@@ -560,7 +568,7 @@
           if (n.nodeName === "BR") out.push([]);
           else if (n.nodeName === "IMG") { if (/^https:/.test(n.getAttribute("src") || "")) out.push([{ t: "", img: n.getAttribute("src"), alt: n.alt || n.title }], []); }
           else if (n.nodeType === 3) out[out.length - 1].push({
-            t: n.nodeValue.replace(/\s+/g, " ").replace(/([a-z]{3}\.)(?=[A-Z])/g, "$1 "),
+            t: n.nodeValue.replace(/\s+/g, " ").replace(/([a-z]{2}\.)(?=[A-Z][a-z]|[A-Z]\s)/g, "$1 "),
             b: [...n.parentElement.classList].some(c => bold.has(c))
           });
         }
@@ -597,7 +605,7 @@
         if (n.title) inner.appendChild(mk("h3", "", n.title));
         n.lines.forEach(l => {
           if (l[0].img) {
-            const im = mk("img"); im.referrerPolicy = "no-referrer"; im.alt = l[0].alt || n.title; im.onerror = () => im.remove(); im.src = l[0].img;
+            const im = mk("img"); im.referrerPolicy = "no-referrer"; im.alt = l[0].alt || n.title; im.onerror = () => im.remove(); im.src = "/api/img?src=" + encodeURIComponent(l[0].img);
             inner.appendChild(im); return;
           }
           const p = mk("p"), all = l.map(r => r.t).join("");
