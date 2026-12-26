@@ -207,6 +207,10 @@
     .arrow:disabled { opacity: .25; cursor: default; }
     .arrow.prev { left: 6px; }
     .arrow.next { right: 6px; }
+    .genres { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 12px; }
+    .genres button { font: inherit; font-size: 14px; color: var(--muted); background: none; border: 0; border-bottom: 1px solid transparent; padding: 3px 0; cursor: pointer; transition: color .2s; }
+    .genres button:hover { color: var(--text); }
+    .genres button[aria-pressed="true"] { color: var(--text); border-bottom-color: rgba(255,255,255,.6); }
     .ask { max-width: 560px; padding-bottom: 8px; }
     .ask p { margin-bottom: 14px; }
     .ask form { display: grid; gap: 10px; }
@@ -314,183 +318,187 @@
        One line per book in the right list. Covers are found automatically from title + author.
        Optional extras on a line:
          isbn: "9780..."   -> use that exact edition's cover
-         cover: "name.jpg" -> your own image from the public folder (wins over isbn)
-         status: "Reading" -> small label under the book */
+         cover: "name.jpg" -> your own image from public/books-cover (wins over isbn)
+         status: "Reading" -> small label under the book
+         genre: "Fiction"  -> puts it in that group. The order of lines doesn't matter:
+                              books are sorted by genre, and one author's books stay together. */
     const LIBRARY = {
       reading: [
-      {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "cover": "karamazov.jpg"},
-      {"title": "Man and His Symbols", "author": "Carl G. Jung", "status": "Reading"},
+      {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "cover": "karamazov2.png"},
+      {"title": "Man and His Symbols", "author": "Carl G. Jung", "status": "Reading", "cover": "man-and-his-symbols.avif"},
       ],
       read: [
-      {"title": "Project Hail Mary", "author": "Andy Weir"},
-      {"title": "Verity", "author": "Colleen Hoover"},
-      {"title": "The Song of Achilles", "author": "Madeline Miller"},
-      {"title": "The Silent Patient", "author": "Alex Michaelides"},
-      {"title": "Of Mice and Men", "author": "John Steinbeck"},
-      {"title": "The Death of Ivan Ilyich", "author": "Leo Tolstoy"},
-      {"title": "Where the Crawdads Sing", "author": "Delia Owens"},
-      {"title": "Influence: The Psychology of Persuasion", "author": "Robert B. Cialdini"},
-      {"title": "Nudge", "author": "Richard H. Thaler and Cass R. Sunstein"},
-      {"title": "12 Rules for Life", "author": "Jordan B. Peterson"},
-      {"title": "The Stranger", "author": "Albert Camus"},
-      {"title": "Metamorphosis", "author": "Franz Kafka"},
-      {"title": "Crime and Punishment", "author": "Fyodor Dostoevsky"},
-      {"title": "Fahrenheit 451", "author": "Ray Bradbury"},
-      {"title": "The Tipping Point", "author": "Malcolm Gladwell"},
-      {"title": "Animal Farm", "author": "George Orwell"},
-      {"title": "1984", "author": "George Orwell"},
-      {"title": "Do Epic Shit", "author": "Ankur Warikoo"},
-      {"title": "The Art of Happiness", "author": "Dalai Lama and Howard C. Cutler"},
-      {"title": "Into the Wild", "author": "Jon Krakauer"},
-      {"title": "The Selfish Gene", "author": "Richard Dawkins"},
-      {"title": "A Thousand Splendid Suns", "author": "Khaled Hosseini"},
-      {"title": "And the Mountains Echoed", "author": "Khaled Hosseini"},
-      {"title": "Utopia for Realists", "author": "Rutger Bregman"},
-      {"title": "21 Lessons for the 21st Century", "author": "Yuval Noah Harari"},
-      {"title": "Outliers", "author": "Malcolm Gladwell"},
-      {"title": "Being Mortal", "author": "Atul Gawande"},
-      {"title": "Factfulness", "author": "Hans Rosling"},
-      {"title": "Homo Deus", "author": "Yuval Noah Harari"},
-      {"title": "Freakonomics", "author": "Steven D. Levitt and Stephen J. Dubner"},
-      {"title": "Letter to a Christian Nation", "author": "Sam Harris"},
-      {"title": "Astrophysics for People in a Hurry", "author": "Neil deGrasse Tyson"},
-      {"title": "A Brief History of Time", "author": "Stephen Hawking"},
-      {"title": "Atomic Habits", "author": "James Clear"},
-      {"title": "Rich Dad Poor Dad", "author": "Robert T. Kiyosaki"},
-      {"title": "Tuesdays with Morrie", "author": "Mitch Albom"},
-      {"title": "The Five People You Meet in Heaven", "author": "Mitch Albom"},
-      {"title": "The Kite Runner", "author": "Khaled Hosseini"},
-      {"title": "The Alchemist", "author": "Paulo Coelho"},
-      {"title": "Why Nations Fail", "author": "Daron Acemoglu and James A. Robinson"},
-      {"title": "What If?", "author": "Randall Munroe"},
-      {"title": "A Short History of Nearly Everything", "author": "Bill Bryson"},
-      {"title": "The Grand Design", "author": "Stephen Hawking and Leonard Mlodinow"},
-      {"title": "Surely You're Joking, Mr. Feynman!", "author": "Richard P. Feynman"},
-      {"title": "The God Delusion", "author": "Richard Dawkins"},
-      {"title": "The Power of Habit", "author": "Charles Duhigg"},
-      {"title": "The Subtle Art of Not Giving a F*ck", "author": "Mark Manson"},
-      {"title": "Man's Search for Meaning", "author": "Viktor E. Frankl"},
-      {"title": "When Breath Becomes Air", "author": "Paul Kalanithi"},
-      {"title": "Sapiens", "author": "Yuval Noah Harari"},
-      {"title": "Elon Musk", "author": "Ashlee Vance"},
-      {"title": "I Am Malala", "author": "Malala Yousafzai and Christina Lamb"},
-      {"title": "The Diary of a Young Girl", "author": "Anne Frank"},
-      {"title": "Can't Hurt Me", "author": "David Goggins"},
-      {"title": "Twilight of the Idols", "author": "Friedrich Nietzsche"},
-      {"title": "The Way of the Superior Man", "author": "David Deida"},
-      {"title": "Notes from Underground", "author": "Fyodor Dostoevsky"},
-      {"title": "White Nights", "author": "Fyodor Dostoevsky"},
-      {"title": "2 States", "author": "Chetan Bhagat"},
-      {"title": "One Night at the Call Center", "author": "Chetan Bhagat"},
-      {"title": "Palpasa Café", "author": "Narayan Wagle"},
-      {"title": "China Harayeko Manchhe", "author": "Hari Bansha Acharya", "cover": "china-harayeko-manxe.jpg"},
-      {"title": "Seto Dharti", "author": "Amar Neupane", "cover": "https://covers.openlibrary.org/b/id/10347771-L.jpg"},
-      {"title": "Shirish Ko Phool", "author": "Parijat", "cover": "sirish-ko-phool.jpg"},
-      {"title": "Binod Chaudhary: Atmakatha", "author": "Binod Chaudhary", "cover": "https://covers.openlibrary.org/b/id/7374118-L.jpg"},
+      {"title": "Project Hail Mary", "author": "Andy Weir", "genre": "Fiction"},
+      {"title": "Verity", "author": "Colleen Hoover", "genre": "Fiction"},
+      {"title": "The Song of Achilles", "author": "Madeline Miller", "genre": "Fiction"},
+      {"title": "The Silent Patient", "author": "Alex Michaelides", "genre": "Fiction"},
+      {"title": "Of Mice and Men", "author": "John Steinbeck", "genre": "Fiction"},
+      {"title": "The Death of Ivan Ilyich", "author": "Leo Tolstoy", "genre": "Fiction"},
+      {"title": "Where the Crawdads Sing", "author": "Delia Owens", "genre": "Fiction"},
+      {"title": "Influence: The Psychology of Persuasion", "author": "Robert B. Cialdini", "genre": "Psychology"},
+      {"title": "Nudge", "author": "Richard H. Thaler and Cass R. Sunstein", "genre": "Psychology"},
+      {"title": "12 Rules for Life", "author": "Jordan B. Peterson", "genre": "Growth and money"},
+      {"title": "The Stranger", "author": "Albert Camus", "genre": "Fiction"},
+      {"title": "Metamorphosis", "author": "Franz Kafka", "genre": "Fiction"},
+      {"title": "Crime and Punishment", "author": "Fyodor Dostoevsky", "genre": "Fiction"},
+      {"title": "Fahrenheit 451", "author": "Ray Bradbury", "genre": "Fiction"},
+      {"title": "The Tipping Point", "author": "Malcolm Gladwell", "genre": "Psychology"},
+      {"title": "Animal Farm", "author": "George Orwell", "genre": "Fiction"},
+      {"title": "1984", "author": "George Orwell", "genre": "Fiction"},
+      {"title": "Do Epic Shit", "author": "Ankur Warikoo", "genre": "Growth and money"},
+      {"title": "The Art of Happiness", "author": "Dalai Lama and Howard C. Cutler", "genre": "Growth and money"},
+      {"title": "Into the Wild", "author": "Jon Krakauer", "genre": "Memoir"},
+      {"title": "The Selfish Gene", "author": "Richard Dawkins", "genre": "Science"},
+      {"title": "A Thousand Splendid Suns", "author": "Khaled Hosseini", "genre": "Fiction"},
+      {"title": "And the Mountains Echoed", "author": "Khaled Hosseini", "genre": "Fiction"},
+      {"title": "Utopia for Realists", "author": "Rutger Bregman", "genre": "History and society"},
+      {"title": "21 Lessons for the 21st Century", "author": "Yuval Noah Harari", "genre": "History and society"},
+      {"title": "Outliers", "author": "Malcolm Gladwell", "genre": "Psychology"},
+      {"title": "Being Mortal", "author": "Atul Gawande", "genre": "Science"},
+      {"title": "Factfulness", "author": "Hans Rosling", "genre": "History and society"},
+      {"title": "Homo Deus", "author": "Yuval Noah Harari", "genre": "History and society"},
+      {"title": "Freakonomics", "author": "Steven D. Levitt and Stephen J. Dubner", "genre": "Psychology"},
+      {"title": "Letter to a Christian Nation", "author": "Sam Harris", "genre": "Religion"},
+      {"title": "Astrophysics for People in a Hurry", "author": "Neil deGrasse Tyson", "genre": "Science"},
+      {"title": "A Brief History of Time", "author": "Stephen Hawking", "genre": "Science"},
+      {"title": "Atomic Habits", "author": "James Clear", "genre": "Growth and money"},
+      {"title": "Rich Dad Poor Dad", "author": "Robert T. Kiyosaki", "genre": "Growth and money"},
+      {"title": "Tuesdays with Morrie", "author": "Mitch Albom", "genre": "Memoir"},
+      {"title": "The Five People You Meet in Heaven", "author": "Mitch Albom", "genre": "Fiction"},
+      {"title": "The Kite Runner", "author": "Khaled Hosseini", "genre": "Fiction"},
+      {"title": "The Alchemist", "author": "Paulo Coelho", "genre": "Fiction"},
+      {"title": "Why Nations Fail", "author": "Daron Acemoglu and James A. Robinson", "genre": "History and society"},
+      {"title": "What If?", "author": "Randall Munroe", "genre": "Science"},
+      {"title": "A Short History of Nearly Everything", "author": "Bill Bryson", "genre": "Science"},
+      {"title": "The Grand Design", "author": "Stephen Hawking and Leonard Mlodinow", "genre": "Science"},
+      {"title": "Surely You're Joking, Mr. Feynman!", "author": "Richard P. Feynman", "genre": "Science"},
+      {"title": "The God Delusion", "author": "Richard Dawkins", "genre": "Religion"},
+      {"title": "The Power of Habit", "author": "Charles Duhigg", "genre": "Growth and money"},
+      {"title": "The Subtle Art of Not Giving a F*ck", "author": "Mark Manson", "genre": "Growth and money"},
+      {"title": "Man's Search for Meaning", "author": "Viktor E. Frankl", "genre": "Philosophy"},
+      {"title": "When Breath Becomes Air", "author": "Paul Kalanithi", "genre": "Memoir"},
+      {"title": "Sapiens", "author": "Yuval Noah Harari", "genre": "History and society"},
+      {"title": "Elon Musk", "author": "Ashlee Vance", "genre": "Memoir"},
+      {"title": "I Am Malala", "author": "Malala Yousafzai and Christina Lamb", "genre": "Memoir"},
+      {"title": "The Diary of a Young Girl", "author": "Anne Frank", "genre": "Memoir"},
+      {"title": "Can't Hurt Me", "author": "David Goggins", "genre": "Memoir"},
+      {"title": "Twilight of the Idols", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
+      {"title": "The Way of the Superior Man", "author": "David Deida", "genre": "Growth and money"},
+      {"title": "Notes from Underground", "author": "Fyodor Dostoevsky", "genre": "Fiction"},
+      {"title": "White Nights", "author": "Fyodor Dostoevsky", "genre": "Fiction"},
+      {"title": "2 States", "author": "Chetan Bhagat", "genre": "Fiction"},
+      {"title": "One Night at the Call Center", "author": "Chetan Bhagat", "genre": "Fiction"},
+      {"title": "Palpasa Café", "author": "Narayan Wagle", "genre": "Nepali"},
+      {"title": "China Harayeko Manchhe", "author": "Hari Bansha Acharya", "genre": "Nepali", "cover": "china-harayeko-manxe.jpg"},
+      {"title": "Seto Dharti", "author": "Amar Neupane", "genre": "Nepali", "cover": "https://covers.openlibrary.org/b/id/10347771-L.jpg"},
+      {"title": "Shirish Ko Phool", "author": "Parijat", "genre": "Nepali", "cover": "sirish-ko-phool.jpg"},
+      {"title": "Binod Chaudhary: Atmakatha", "author": "Binod Chaudhary", "genre": "Nepali", "cover": "https://covers.openlibrary.org/b/id/7374118-L.jpg"},
       ],
       want: [
-      {"title": "Jane Eyre", "author": "Charlotte Brontë"},
-      {"title": "One Hundred Years of Solitude", "author": "Gabriel García Márquez"},
-      {"title": "The Master and Margarita", "author": "Mikhail Bulgakov"},
-      {"title": "I Am a Strange Loop", "author": "Douglas R. Hofstadter"},
-      {"title": "The Handmaid's Tale", "author": "Margaret Atwood"},
-      {"title": "Global Rift: The Third World Comes of Age", "author": "L. S. Stavrianos"},
-      {"title": "The Lessons of History", "author": "Will and Ariel Durant"},
-      {"title": "Democracy for Realists", "author": "Christopher H. Achen and Larry M. Bartels"},
-      {"title": "The Denial of Death", "author": "Ernest Becker"},
-      {"title": "Why We Sleep", "author": "Matthew Walker"},
-      {"title": "The Girl Who Kicked the Hornet's Nest", "author": "Stieg Larsson"},
-      {"title": "And Then There Were None", "author": "Agatha Christie"},
-      {"title": "The Girl with the Dragon Tattoo", "author": "Stieg Larsson"},
-      {"title": "The Girl on the Train", "author": "Paula Hawkins"},
-      {"title": "Hyperion", "author": "Dan Simmons"},
-      {"title": "NOS4A2", "author": "Joe Hill"},
-      {"title": "The Courage to Be Disliked", "author": "Ichiro Kishimi and Fumitake Koga"},
-      {"title": "Ishmael", "author": "Daniel Quinn"},
-      {"title": "The Rise and Fall of the Third Reich", "author": "William L. Shirer"},
-      {"title": "Endurance: A Year in Space, A Lifetime of Discovery", "author": "Scott Kelly"},
-      {"title": "Endurance: Shackleton's Incredible Voyage", "author": "Alfred Lansing"},
-      {"title": "The Interpretation of Dreams", "author": "Sigmund Freud"},
-      {"title": "The Antichrist", "author": "Friedrich Nietzsche"},
-      {"title": "The Gay Science", "author": "Friedrich Nietzsche"},
-      {"title": "Thus Spoke Zarathustra", "author": "Friedrich Nietzsche"},
-      {"title": "The Communist Manifesto", "author": "Karl Marx and Friedrich Engels"},
-      {"title": "Beyond Good and Evil", "author": "Friedrich Nietzsche"},
-      {"title": "On the Genealogy of Morals", "author": "Friedrich Nietzsche"},
-      {"title": "Bad Feminist", "author": "Roxane Gay"},
-      {"title": "The Second Sex", "author": "Simone de Beauvoir"},
-      {"title": "Emotional Intelligence", "author": "Daniel Goleman"},
-      {"title": "Fooled by Randomness", "author": "Nassim Nicholas Taleb"},
-      {"title": "The Small Big", "author": "Steve J. Martin, Noah J. Goldstein and Robert B. Cialdini"},
-      {"title": "Turtles All the Way Down", "author": "John Green"},
-      {"title": "QED: The Strange Theory of Light and Matter", "author": "Richard P. Feynman"},
-      {"title": "A People's History of the United States", "author": "Howard Zinn"},
-      {"title": "Water for Elephants", "author": "Sara Gruen"},
-      {"title": "The Da Vinci Code", "author": "Dan Brown"},
-      {"title": "Wuthering Heights", "author": "Emily Brontë"},
-      {"title": "Lord of the Flies", "author": "William Golding"},
-      {"title": "To Kill a Mockingbird", "author": "Harper Lee"},
-      {"title": "The Psychopath Test", "author": "Jon Ronson"},
-      {"title": "Crying in H Mart", "author": "Michelle Zauner"},
-      {"title": "Brave New World", "author": "Aldous Huxley"},
-      {"title": "The Gulag Archipelago", "author": "Aleksandr Solzhenitsyn"},
-      {"title": "Shoe Dog", "author": "Phil Knight"},
-      {"title": "The Third Chimpanzee", "author": "Jared Diamond"},
-      {"title": "Why Evolution Is True", "author": "Jerry A. Coyne"},
-      {"title": "Why I Am Not a Christian", "author": "Bertrand Russell"},
-      {"title": "The End of Faith", "author": "Sam Harris"},
-      {"title": "Educated", "author": "Tara Westover"},
-      {"title": "Becoming", "author": "Michelle Obama"},
-      {"title": "Mortality", "author": "Christopher Hitchens"},
-      {"title": "Fermat's Enigma", "author": "Simon Singh"},
-      {"title": "The Greatest Show on Earth", "author": "Richard Dawkins"},
-      {"title": "Gödel, Escher, Bach", "author": "Douglas R. Hofstadter"},
-      {"title": "The Feynman Lectures on Physics", "author": "Richard P. Feynman"},
-      {"title": "The Blind Watchmaker", "author": "Richard Dawkins"},
-      {"title": "Jabari Tries", "author": "Gaia Cornwall"},
-      {"title": "Seven Brief Lessons on Physics", "author": "Carlo Rovelli"},
-      {"title": "Six Easy Pieces", "author": "Richard P. Feynman"},
-      {"title": "The Reason for God", "author": "Timothy Keller"},
-      {"title": "The Little Prince", "author": "Antoine de Saint-Exupéry"},
-      {"title": "As a Man Thinketh", "author": "James Allen"},
-      {"title": "Siddhartha", "author": "Hermann Hesse"},
-      {"title": "So You Want to Talk About Race", "author": "Ijeoma Oluo"},
-      {"title": "I Know Why the Caged Bird Sings", "author": "Maya Angelou"},
-      {"title": "Between the World and Me", "author": "Ta-Nehisi Coates"},
-      {"title": "The Autobiography of Malcolm X", "author": "Malcolm X and Alex Haley"},
-      {"title": "Nothing to Envy", "author": "Barbara Demick"},
-      {"title": "Born to Run", "author": "Christopher McDougall"},
-      {"title": "The Man Who Mistook His Wife for a Hat", "author": "Oliver Sacks"},
-      {"title": "Dear Ijeawele, or A Feminist Manifesto in Fifteen Suggestions", "author": "Chimamanda Ngozi Adichie"},
-      {"title": "The Glass Castle", "author": "Jeannette Walls"},
-      {"title": "The Omnivore's Dilemma", "author": "Michael Pollan"},
-      {"title": "Hyperbole and a Half", "author": "Allie Brosh"},
-      {"title": "The Warmth of Other Suns", "author": "Isabel Wilkerson"},
-      {"title": "Antifragile", "author": "Nassim Nicholas Taleb"},
-      {"title": "Stiff", "author": "Mary Roach"},
-      {"title": "The Sixth Extinction", "author": "Elizabeth Kolbert"},
-      {"title": "The Emperor of All Maladies", "author": "Siddhartha Mukherjee"},
-      {"title": "The Immortal Life of Henrietta Lacks", "author": "Rebecca Skloot"},
-      {"title": "Predictably Irrational", "author": "Dan Ariely"},
-      {"title": "We Should All Be Feminists", "author": "Chimamanda Ngozi Adichie"},
-      {"title": "Breaking the Spell", "author": "Daniel C. Dennett"},
-      {"title": "The Hard Thing About Hard Things", "author": "Ben Horowitz"},
-      {"title": "Blink", "author": "Malcolm Gladwell"},
-      {"title": "Who Moved My Cheese?", "author": "Spencer Johnson"},
-      {"title": "The Intelligent Investor", "author": "Benjamin Graham"},
-      {"title": "Thinking, Fast and Slow", "author": "Daniel Kahneman"},
-      {"title": "God Is Not Great", "author": "Christopher Hitchens"},
-      {"title": "Jonathan Livingston Seagull", "author": "Richard Bach"},
-      {"title": "Alcatraz from Inside", "author": "Jim Quillen"},
-      {"title": "Black Holes and Time Warps", "author": "Kip S. Thorne"},
-      {"title": "Guns, Germs, and Steel", "author": "Jared Diamond"},
-      {"title": "World Order", "author": "Henry Kissinger"},
-      {"title": "War and Peace", "author": "Leo Tolstoy"},
-      {"title": "Anna Karenina", "author": "Leo Tolstoy"},
-      {"title": "It Ends with Us", "author": "Colleen Hoover"},
-      {"title": "Pride and Prejudice", "author": "Jane Austen"},
+      {"title": "Jane Eyre", "author": "Charlotte Brontë", "genre": "Fiction"},
+      {"title": "One Hundred Years of Solitude", "author": "Gabriel García Márquez", "genre": "Fiction"},
+      {"title": "The Master and Margarita", "author": "Mikhail Bulgakov", "genre": "Fiction"},
+      {"title": "I Am a Strange Loop", "author": "Douglas R. Hofstadter", "genre": "Science"},
+      {"title": "The Handmaid's Tale", "author": "Margaret Atwood", "genre": "Fiction"},
+      {"title": "Global Rift: The Third World Comes of Age", "author": "L. S. Stavrianos", "genre": "History and society"},
+      {"title": "The Lessons of History", "author": "Will and Ariel Durant", "genre": "History and society"},
+      {"title": "Democracy for Realists", "author": "Christopher H. Achen and Larry M. Bartels", "genre": "History and society"},
+      {"title": "The Denial of Death", "author": "Ernest Becker", "genre": "Philosophy"},
+      {"title": "Why We Sleep", "author": "Matthew Walker", "genre": "Science"},
+      {"title": "The Girl Who Kicked the Hornet's Nest", "author": "Stieg Larsson", "genre": "Fiction", "cover": "hornet-nest.jpg"},
+      {"title": "And Then There Were None", "author": "Agatha Christie", "genre": "Fiction"},
+      {"title": "The Girl with the Dragon Tattoo", "author": "Stieg Larsson", "genre": "Fiction", "cover": "dragon-tatoo.jpg"},
+      {"title": "The Girl on the Train", "author": "Paula Hawkins", "genre": "Fiction"},
+      {"title": "Hyperion", "author": "Dan Simmons", "genre": "Fiction"},
+      {"title": "NOS4A2", "author": "Joe Hill", "genre": "Fiction"},
+      {"title": "The Courage to Be Disliked", "author": "Ichiro Kishimi and Fumitake Koga", "genre": "Growth and money", "cover": "courage-to-be-disliked.webp"},
+      {"title": "Ishmael", "author": "Daniel Quinn", "genre": "Fiction"},
+      {"title": "The Rise and Fall of the Third Reich", "author": "William L. Shirer", "genre": "History and society"},
+      {"title": "Endurance: A Year in Space, A Lifetime of Discovery", "author": "Scott Kelly", "genre": "Memoir"},
+      {"title": "Endurance: Shackleton's Incredible Voyage", "author": "Alfred Lansing", "genre": "Memoir"},
+      {"title": "The Interpretation of Dreams", "author": "Sigmund Freud", "genre": "Psychology"},
+      {"title": "The Antichrist", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
+      {"title": "The Gay Science", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
+      {"title": "Thus Spoke Zarathustra", "author": "Friedrich Nietzsche", "genre": "Philosophy", "cover": "thus-spoke-zara.jpg"},
+      {"title": "The Communist Manifesto", "author": "Karl Marx and Friedrich Engels", "genre": "History and society"},
+      {"title": "Beyond Good and Evil", "author": "Friedrich Nietzsche", "genre": "Philosophy", "cover": "beyond-good-and-evil.avif"},
+      {"title": "On the Genealogy of Morals", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
+      {"title": "Bad Feminist", "author": "Roxane Gay", "genre": "History and society"},
+      {"title": "The Second Sex", "author": "Simone de Beauvoir", "genre": "History and society"},
+      {"title": "Emotional Intelligence", "author": "Daniel Goleman", "genre": "Psychology"},
+      {"title": "Fooled by Randomness", "author": "Nassim Nicholas Taleb", "genre": "Psychology"},
+      {"title": "The Small Big", "author": "Steve J. Martin, Noah J. Goldstein and Robert B. Cialdini", "genre": "Psychology"},
+      {"title": "Turtles All the Way Down", "author": "John Green", "genre": "Fiction"},
+      {"title": "QED: The Strange Theory of Light and Matter", "author": "Richard P. Feynman", "genre": "Science"},
+      {"title": "A People's History of the United States", "author": "Howard Zinn", "genre": "History and society"},
+      {"title": "Water for Elephants", "author": "Sara Gruen", "genre": "Fiction"},
+      {"title": "The Da Vinci Code", "author": "Dan Brown", "genre": "Fiction"},
+      {"title": "Wuthering Heights", "author": "Emily Brontë", "genre": "Fiction"},
+      {"title": "Lord of the Flies", "author": "William Golding", "genre": "Fiction"},
+      {"title": "To Kill a Mockingbird", "author": "Harper Lee", "genre": "Fiction"},
+      {"title": "The Psychopath Test", "author": "Jon Ronson", "genre": "Psychology"},
+      {"title": "Crying in H Mart", "author": "Michelle Zauner", "genre": "Memoir"},
+      {"title": "Brave New World", "author": "Aldous Huxley", "genre": "Fiction"},
+      {"title": "The Gulag Archipelago", "author": "Aleksandr Solzhenitsyn", "genre": "History and society", "cover": "gulag-archipelago.webp"},
+      {"title": "Shoe Dog", "author": "Phil Knight", "genre": "Memoir"},
+      {"title": "The Third Chimpanzee", "author": "Jared Diamond", "genre": "Science"},
+      {"title": "Why Evolution Is True", "author": "Jerry A. Coyne", "genre": "Science"},
+      {"title": "Why I Am Not a Christian", "author": "Bertrand Russell", "genre": "Religion"},
+      {"title": "The End of Faith", "author": "Sam Harris", "genre": "Religion"},
+      {"title": "Educated", "author": "Tara Westover", "genre": "Memoir"},
+      {"title": "Becoming", "author": "Michelle Obama", "genre": "Memoir"},
+      {"title": "Mortality", "author": "Christopher Hitchens", "genre": "Memoir"},
+      {"title": "Fermat's Enigma", "author": "Simon Singh", "genre": "Science"},
+      {"title": "The Greatest Show on Earth", "author": "Richard Dawkins", "genre": "Science"},
+      {"title": "Gödel, Escher, Bach", "author": "Douglas R. Hofstadter", "genre": "Science"},
+      {"title": "The Feynman Lectures on Physics", "author": "Richard P. Feynman", "genre": "Science"},
+      {"title": "The Blind Watchmaker", "author": "Richard Dawkins", "genre": "Science"},
+      {"title": "Jabari Tries", "author": "Gaia Cornwall", "genre": "Fiction"},
+      {"title": "Seven Brief Lessons on Physics", "author": "Carlo Rovelli", "genre": "Science"},
+      {"title": "Six Easy Pieces", "author": "Richard P. Feynman", "genre": "Science"},
+      {"title": "The Reason for God", "author": "Timothy Keller", "genre": "Religion"},
+      {"title": "The Little Prince", "author": "Antoine de Saint-Exupéry", "genre": "Fiction"},
+      {"title": "As a Man Thinketh", "author": "James Allen", "genre": "Philosophy"},
+      {"title": "Siddhartha", "author": "Hermann Hesse", "genre": "Fiction"},
+      {"title": "So You Want to Talk About Race", "author": "Ijeoma Oluo", "genre": "History and society"},
+      {"title": "I Know Why the Caged Bird Sings", "author": "Maya Angelou", "genre": "Memoir"},
+      {"title": "Between the World and Me", "author": "Ta-Nehisi Coates", "genre": "Memoir"},
+      {"title": "The Autobiography of Malcolm X", "author": "Malcolm X and Alex Haley", "genre": "Memoir"},
+      {"title": "Nothing to Envy", "author": "Barbara Demick", "genre": "History and society"},
+      {"title": "Born to Run", "author": "Christopher McDougall", "genre": "Memoir"},
+      {"title": "The Man Who Mistook His Wife for a Hat", "author": "Oliver Sacks", "genre": "Psychology"},
+      {"title": "Dear Ijeawele, or A Feminist Manifesto in Fifteen Suggestions", "author": "Chimamanda Ngozi Adichie", "genre": "History and society"},
+      {"title": "The Glass Castle", "author": "Jeannette Walls", "genre": "Memoir"},
+      {"title": "The Omnivore's Dilemma", "author": "Michael Pollan", "genre": "Science", "cover": "the-omnivore-dilemma.jpg"},
+      {"title": "Hyperbole and a Half", "author": "Allie Brosh", "genre": "Memoir"},
+      {"title": "The Warmth of Other Suns", "author": "Isabel Wilkerson", "genre": "History and society"},
+      {"title": "Antifragile", "author": "Nassim Nicholas Taleb", "genre": "Psychology"},
+      {"title": "Stiff", "author": "Mary Roach", "genre": "Science"},
+      {"title": "The Sixth Extinction", "author": "Elizabeth Kolbert", "genre": "Science"},
+      {"title": "The Emperor of All Maladies", "author": "Siddhartha Mukherjee", "genre": "Science"},
+      {"title": "The Immortal Life of Henrietta Lacks", "author": "Rebecca Skloot", "genre": "Science"},
+      {"title": "Predictably Irrational", "author": "Dan Ariely", "genre": "Psychology"},
+      {"title": "We Should All Be Feminists", "author": "Chimamanda Ngozi Adichie", "genre": "History and society"},
+      {"title": "Breaking the Spell", "author": "Daniel C. Dennett", "genre": "Religion"},
+      {"title": "The Hard Thing About Hard Things", "author": "Ben Horowitz", "genre": "Growth and money"},
+      {"title": "Blink", "author": "Malcolm Gladwell", "genre": "Psychology"},
+      {"title": "Who Moved My Cheese?", "author": "Spencer Johnson", "genre": "Growth and money"},
+      {"title": "The Intelligent Investor", "author": "Benjamin Graham", "genre": "Growth and money"},
+      {"title": "Thinking, Fast and Slow", "author": "Daniel Kahneman", "genre": "Psychology"},
+      {"title": "God Is Not Great", "author": "Christopher Hitchens", "genre": "Religion"},
+      {"title": "Jonathan Livingston Seagull", "author": "Richard Bach", "genre": "Fiction"},
+      {"title": "Alcatraz from Inside", "author": "Jim Quillen", "genre": "Memoir"},
+      {"title": "Black Holes and Time Warps", "author": "Kip S. Thorne", "genre": "Science"},
+      {"title": "Guns, Germs, and Steel", "author": "Jared Diamond", "genre": "History and society"},
+      {"title": "World Order", "author": "Henry Kissinger", "genre": "History and society"},
+      {"title": "War and Peace", "author": "Leo Tolstoy", "genre": "Fiction"},
+      {"title": "Anna Karenina", "author": "Leo Tolstoy", "genre": "Fiction", "cover": "anna-karenina.avif"},
+      {"title": "It Ends with Us", "author": "Colleen Hoover", "genre": "Fiction"},
+      {"title": "Pride and Prejudice", "author": "Jane Austen", "genre": "Fiction"},
+      {"title": "The Beginning of Infinity", "author": "David Deutsch", "genre": "Science"},
       ]
     };
+    const GENRES = ["Fiction", "Memoir", "Religion", "Science", "History and society", "Philosophy", "Psychology", "Growth and money", "Nepali"];
     const TABS = [["reading", "Reading"], ["read", "Books I've read"], ["want", "Want to read"]];
 
     const cacheGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -529,7 +537,9 @@
       const viaIsbn = () => b.isbn
         ? setImg(cover, "https://covers.openlibrary.org/b/isbn/" + b.isbn + "-L.jpg?default=false", b.title, viaSearch)
         : viaSearch();
-      if (b.cover) setImg(cover, b.cover, b.title, viaIsbn); else viaIsbn();
+      if (!b.cover) viaIsbn();
+      else if (b.cover.includes("/")) setImg(cover, b.cover, b.title, viaIsbn);
+      else setImg(cover, "books-cover/" + b.cover, b.title, () => setImg(cover, b.cover, b.title, viaIsbn)); /* folder first, then public itself */
     }
 
     function buildSlider(list) {
@@ -593,6 +603,36 @@
       return wrap;
     }
 
+    /* genre by genre, with each author's books next to each other */
+    function sortBooks(list) {
+      const who = b => b.author.split(/ and |, /)[0], names = GENRES.concat("Other");
+      const groups = names.map(g => list.filter(b => (GENRES.includes(b.genre) ? b.genre : "Other") === g)).filter(x => x.length);
+      return groups.flatMap((x, i) => {
+        const has = n => new Set((groups[n] || []).map(who)), before = has(i - 1), after = has(i + 1);
+        const order = [...new Set(x.map(who))].map(a => [a, before.has(a) ? 0 : after.has(a) ? 2 : 1]).sort((a, b) => a[1] - b[1]);
+        return order.flatMap(([a]) => x.filter(b => who(b) === a));
+      });
+    }
+    /* genre buttons on top of a slider */
+    function buildShelf(list) {
+      const body = document.createElement("div"), bar = document.createElement("div");
+      bar.className = "genres"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show books by genre");
+      const sorted = sortBooks(list); let slider = null;
+      const pick = (g, btn) => {
+        bar.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === btn));
+        const next = buildSlider(g ? sorted.filter(b => b.genre === g) : sorted);
+        if (slider) slider.replaceWith(next); else body.append(bar, next);
+        slider = next;
+      };
+      ["", ...GENRES.filter(g => sorted.some(b => b.genre === g))].forEach(g => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = g || "All";
+        b.addEventListener("click", () => pick(g, b)); bar.appendChild(b);
+      });
+      pick("", bar.firstChild);
+      body._sync = () => slider._sync();
+      return body;
+    }
+
     const tabsEl = document.getElementById("tabs"), panelsEl = document.getElementById("panels");
     const panels = {};
     TABS.forEach(([key, label], i) => {
@@ -601,7 +641,7 @@
       btn.innerHTML = label + ' <span class="n">' + LIBRARY[key].length + "</span>";
       const panel = document.createElement("div");
       panel.className = "panel"; panel.setAttribute("role", "tabpanel");
-      panel.appendChild(buildSlider(LIBRARY[key]));
+      panel.appendChild(key === "reading" ? buildSlider(LIBRARY[key]) : buildShelf(LIBRARY[key]));
       panels[key] = { btn, panel };
       btn.addEventListener("click", () => show(key));
       tabsEl.appendChild(btn); panelsEl.appendChild(panel);
