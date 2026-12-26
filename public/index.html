@@ -196,6 +196,10 @@
       display: inline-block; margin-top: 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
       color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px;
     }
+    .progress { margin-top: 10px; font-size: 13px; line-height: 1.4; color: var(--text); }
+    .progress .bar { height: 3px; margin: 6px 0; border-radius: 3px; background: rgba(255,255,255,.16); overflow: hidden; }
+    .progress .bar i { display: block; height: 100%; border-radius: 3px; background: #e9c48a; }
+    .progress .upd { font-size: 12px; color: var(--muted); }
     .arrow {
       position: absolute; top: 96px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
       border: 1px solid rgba(255,255,255,.25); background: rgba(10,12,28,.88); color: var(--text);
@@ -320,12 +324,13 @@
          isbn: "9780..."   -> use that exact edition's cover
          cover: "name.jpg" -> your own image from public/books-cover (wins over isbn)
          status: "Reading" -> small label under the book
+         page: 118, pages: 385, updated: "Dec 26, 2026" -> where you are in the book, with a small bar
          genre: "Fiction"  -> puts it in that group. The order of lines doesn't matter:
                               books are sorted by genre, and one author's books stay together. */
     const LIBRARY = {
       reading: [
-      {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "cover": "karamazov2.png"},
-      {"title": "Man and His Symbols", "author": "Carl G. Jung", "status": "Reading", "cover": "man-and-his-symbols.avif"},
+      {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "page": 750, "pages": 871, "updated": "Dec 26, 2026", "cover": "karamazov2.png"},
+      {"title": "Man and His Symbols", "author": "Carl G. Jung", "status": "Reading since Jul 20, 2026", "page": 118, "pages": 385, "updated": "Dec 26, 2026", "cover": "man-and-his-symbols.avif"},
       ],
       read: [
       {"title": "Project Hail Mary", "author": "Andy Weir", "genre": "Fiction"},
@@ -339,7 +344,7 @@
       {"title": "Nudge", "author": "Richard H. Thaler and Cass R. Sunstein", "genre": "Psychology"},
       {"title": "12 Rules for Life", "author": "Jordan B. Peterson", "genre": "Growth and money"},
       {"title": "The Stranger", "author": "Albert Camus", "genre": "Fiction"},
-      {"title": "Metamorphosis", "author": "Franz Kafka", "genre": "Fiction"},
+      {"title": "Metamorphosis", "author": "Franz Kafka", "genre": "Fiction", "cover": "metamorphosis.jpg"},
       {"title": "Crime and Punishment", "author": "Fyodor Dostoevsky", "genre": "Fiction"},
       {"title": "Fahrenheit 451", "author": "Ray Bradbury", "genre": "Fiction"},
       {"title": "The Tipping Point", "author": "Malcolm Gladwell", "genre": "Psychology"},
@@ -413,18 +418,18 @@
       {"title": "NOS4A2", "author": "Joe Hill", "genre": "Fiction"},
       {"title": "The Courage to Be Disliked", "author": "Ichiro Kishimi and Fumitake Koga", "genre": "Growth and money", "cover": "courage-to-be-disliked.webp"},
       {"title": "Ishmael", "author": "Daniel Quinn", "genre": "Fiction"},
-      {"title": "The Rise and Fall of the Third Reich", "author": "William L. Shirer", "genre": "History and society"},
+      {"title": "The Rise and Fall of the Third Reich", "author": "William L. Shirer", "genre": "History and society", "cover": "rise and fall.jpg"},
       {"title": "Endurance: A Year in Space, A Lifetime of Discovery", "author": "Scott Kelly", "genre": "Memoir"},
       {"title": "Endurance: Shackleton's Incredible Voyage", "author": "Alfred Lansing", "genre": "Memoir"},
       {"title": "The Interpretation of Dreams", "author": "Sigmund Freud", "genre": "Psychology"},
       {"title": "The Antichrist", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
-      {"title": "The Gay Science", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
+      {"title": "The Gay Science", "author": "Friedrich Nietzsche", "genre": "Philosophy", "cover": "the gay.jpg"},
       {"title": "Thus Spoke Zarathustra", "author": "Friedrich Nietzsche", "genre": "Philosophy", "cover": "thus-spoke-zara.jpg"},
-      {"title": "The Communist Manifesto", "author": "Karl Marx and Friedrich Engels", "genre": "History and society"},
+      {"title": "The Communist Manifesto", "author": "Karl Marx and Friedrich Engels", "genre": "History and society", "cover": "communist.jpg"},
       {"title": "Beyond Good and Evil", "author": "Friedrich Nietzsche", "genre": "Philosophy", "cover": "beyond-good-and-evil.avif"},
       {"title": "On the Genealogy of Morals", "author": "Friedrich Nietzsche", "genre": "Philosophy"},
       {"title": "Bad Feminist", "author": "Roxane Gay", "genre": "History and society"},
-      {"title": "The Second Sex", "author": "Simone de Beauvoir", "genre": "History and society"},
+      {"title": "The Second Sex", "author": "Simone de Beauvoir", "genre": "History and society", "cover": "the second sex.jpg"},
       {"title": "Emotional Intelligence", "author": "Daniel Goleman", "genre": "Psychology"},
       {"title": "Fooled by Randomness", "author": "Nassim Nicholas Taleb", "genre": "Psychology"},
       {"title": "The Small Big", "author": "Steve J. Martin, Noah J. Goldstein and Robert B. Cialdini", "genre": "Psychology"},
@@ -486,15 +491,15 @@
       {"title": "The Intelligent Investor", "author": "Benjamin Graham", "genre": "Growth and money"},
       {"title": "Thinking, Fast and Slow", "author": "Daniel Kahneman", "genre": "Psychology"},
       {"title": "God Is Not Great", "author": "Christopher Hitchens", "genre": "Religion"},
-      {"title": "Jonathan Livingston Seagull", "author": "Richard Bach", "genre": "Fiction"},
+      {"title": "Jonathan Livingston Seagull", "author": "Richard Bach", "genre": "Fiction", "cover": "jls.jpg"},
       {"title": "Alcatraz from Inside", "author": "Jim Quillen", "genre": "Memoir"},
       {"title": "Black Holes and Time Warps", "author": "Kip S. Thorne", "genre": "Science"},
-      {"title": "Guns, Germs, and Steel", "author": "Jared Diamond", "genre": "History and society"},
+      {"title": "Guns, Germs, and Steel", "author": "Jared Diamond", "genre": "History and society", "cover": "guns-germ-steel.jpg"},
       {"title": "World Order", "author": "Henry Kissinger", "genre": "History and society"},
       {"title": "War and Peace", "author": "Leo Tolstoy", "genre": "Fiction"},
       {"title": "Anna Karenina", "author": "Leo Tolstoy", "genre": "Fiction", "cover": "anna-karenina.avif"},
       {"title": "It Ends with Us", "author": "Colleen Hoover", "genre": "Fiction"},
-      {"title": "Pride and Prejudice", "author": "Jane Austen", "genre": "Fiction"},
+      {"title": "Pride and Prejudice", "author": "Jane Austen", "genre": "Fiction", "cover": "pride.jpg"},
       {"title": "The Beginning of Infinity", "author": "David Deutsch", "genre": "Science"},
       ]
     };
@@ -570,6 +575,15 @@
         const a = document.createElement("div"); a.className = "author"; a.textContent = b.author;
         el.append(cover, t, a);
         if (b.status) { const s = document.createElement("span"); s.className = "status"; s.textContent = b.status; el.appendChild(s); }
+        if (b.page && b.pages) {
+          const g = document.createElement("div"); g.className = "progress";
+          const n = document.createElement("div"); n.textContent = "Page " + b.page + " of " + b.pages;
+          const bar = document.createElement("div"); bar.className = "bar"; bar.setAttribute("aria-hidden", "true");
+          const fill = document.createElement("i"); fill.style.width = Math.min(100, 100 * b.page / b.pages) + "%"; bar.appendChild(fill);
+          g.append(n, bar);
+          if (b.updated) { const u = document.createElement("div"); u.className = "upd"; u.textContent = "Updated " + b.updated; g.appendChild(u); }
+          el.appendChild(g);
+        }
         el._book = b;
         box.appendChild(el);
         if (io) io.observe(el); else loadCover(b, cover);
