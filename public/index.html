@@ -22,6 +22,7 @@
     body {
       background: linear-gradient(180deg, #060812 0%, #0a0c1b 55%, #0d0a1a 100%) fixed;
       min-height: 100vh;
+      overflow-x: clip;
       color: var(--text);
       font-family: "Inter", system-ui, sans-serif;
       font-size: 16px;
@@ -90,23 +91,45 @@
       mix-blend-mode: screen;
     }
 
-    /* Notes drawn from the Google Doc */
-    .note { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
-    .note:first-child { border-top: 1px solid var(--line); }
-    .note .num { flex: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 27px; }
-    .note .body { min-width: 0; flex: 1; }
-    .note h3 { font-size: 16px; font-weight: 600; line-height: 27px; }
-    .note .txt {
-      color: #c9c8d6; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere;
-      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    /* Notes: a book, one note per page */
+    main > p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+    .book3d { position: relative; perspective: 2400px; display: grid; margin-right: 10px; outline: none; }
+    .book3d::before, .book3d::after {
+      content: ""; position: absolute; border-radius: 3px 10px 10px 3px; pointer-events: none;
+      border: 1px solid rgba(240,220,185,.16); border-left: 0; background: rgba(92,77,58,.18);
     }
-    .note.open .txt { display: block; white-space: pre-line; }
-    .more {
-      font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 4px 0 0; cursor: pointer;
-      text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.3);
+    .book3d::before { inset: 4px -5px -4px 4px; }
+    .book3d::after { inset: 8px -10px -8px 8px; }
+    .page {
+      grid-area: 1 / 1; position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column;
+      padding: 44px 60px 26px 72px; border-radius: 3px 10px 10px 3px; transform-origin: left center;
+      background:
+        linear-gradient(90deg, rgba(12,8,4,.42) 0, rgba(12,8,4,.10) 26px, rgba(255,240,210,.05) 44px, transparent 90px),
+        rgba(168,146,114,.24);  /* page color; last number = how solid the page is (0 clear, 1 solid) */
+      border: 1px solid rgba(240,220,185,.20);
+      color: #f4ebd9; font-family: "Newsreader", Georgia, serif;
+      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
     }
-    .more:hover { color: var(--text); }
-    .more[hidden], .doc[hidden] { display: none; }
+    .page.turning { z-index: 2; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+    .page h3 { font-size: 25px; font-weight: 500; line-height: 1.3; text-align: center; margin-bottom: 20px; text-wrap: balance; }
+    .page p { font-size: 18px; line-height: 1.62; color: inherit; margin-bottom: 11px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 3 3; overflow-wrap: anywhere; }
+    .page p.center { text-align: center; }
+    .page p b { font-weight: 600; }
+    .page > div:first-child { margin: auto 0; }
+    .page .no { padding-top: 14px; text-align: center; font-size: 14px; color: rgba(244,235,217,.65); }
+    .turn { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 0; font-size: 14px; color: var(--muted); }
+    .turn button {
+      font: inherit; color: var(--text); cursor: pointer; background: rgba(255,255,255,.06);
+      border: 1px solid var(--line); border-radius: 99px; padding: 8px 18px; transition: background .2s, border-color .2s;
+    }
+    .turn button:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.35); }
+    .turn button:disabled { opacity: .3; cursor: default; background: transparent; }
+    @media (max-width: 700px) {
+      .page { padding: 30px 22px 18px 32px; }
+      .page h3 { font-size: 22px; }
+      .page p { font-size: 17px; }
+    }
+    .doc[hidden] { display: none; }
 
     /* Library tabs + sliders */
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
@@ -506,36 +529,105 @@
     const DOC_URL = "https://docs.google.com/document/d/e/2PACX-1vTcbQvLZz63wP6-MHmzKjQHSTHXt44__15QyHSMbkf_AO2MwtsRhiooR6gyk7N3khO6XdEhfbezC9bY/pub?embedded=true";
     function parseNotes(html) {
       const doc = new DOMParser().parseFromString(html, "text/html");
-      const root = doc.querySelector("#contents") || doc.body;
-      const text = el => { const k = el.cloneNode(true); k.querySelectorAll("br").forEach(b => b.replaceWith("\n")); return k.textContent.replace(/\u00a0/g, " ").trim(); };
+      const bold = new Set();
+      doc.querySelectorAll("style").forEach(st => { for (const m of st.textContent.matchAll(/\.(c\d+)\{([^}]*)\}/g)) if (/font-weight:\s*700/.test(m[2])) bold.add(m[1]); });
+      /* an element as lines, each line a list of {t: text, b: bold} */
+      const linesOf = el => {
+        const out = [[]], w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        while (w.nextNode()) {
+          const n = w.currentNode;
+          if (n.nodeName === "BR") out.push([]);
+          else if (n.nodeType === 3) out[out.length - 1].push({
+            t: n.nodeValue.replace(/\s+/g, " ").replace(/([a-z]{3}\.)(?=[A-Z])/g, "$1 "),
+            b: [...n.parentElement.classList].some(c => bold.has(c))
+          });
+        }
+        return out.filter(l => str(l));
+      };
+      const str = l => l.map(r => r.t).join("").trim();
       const notes = []; let cur = null;
-      root.querySelectorAll("li, p, h2, h3, h4").forEach(el => {
+      (doc.querySelector(".doc-content") || doc.body).querySelectorAll("li, p, h2, h3, h4").forEach(el => {
         if (el.tagName === "P" && el.closest("li")) return;
-        const t = text(el);
-        if (!t) return;
-        if (/^[\s\u2726\u2727\u2756*]+$/.test(t)) { cur = null; return; }
+        const ls = linesOf(el);
+        if (!ls.length) return;
+        if (/^[\s\u2726\u2727\u2756*]+$/.test(ls.map(str).join(""))) { cur = null; return; }
         const numbered = el.tagName === "LI" && el.parentElement.tagName === "OL";
-        if (!cur || numbered) { cur = { t: "" }; notes.push(cur); }
-        cur.t += (cur.t ? "\n" : "") + (el.tagName === "LI" && !numbered ? "\u2022 " : "") + t;
+        if (!cur || numbered) notes.push(cur = []);
+        if (el.tagName === "LI" && !numbered) ls[0].unshift({ t: "\u2022 ", b: false });
+        cur.push(...ls);
       });
-      return notes.map(n => {
-        const i = n.t.indexOf("\n");
-        return i > 0 && i <= 100 ? { title: n.t.slice(0, i).trim(), text: n.t.slice(i).trim() } : { title: "", text: n.t };
-      });
+      return notes.map(l => l.length > 1 && str(l[0]).length <= 100 ? { title: str(l[0]), lines: l.slice(1) } : { title: "", lines: l });
     }
+
     function showNotes(notes) {
-      const box = document.getElementById("notes"), rows = [];
-      const div = (cls, txt, tag) => { const e = document.createElement(tag || "div"); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
-      notes.forEach((n, i) => {
-        const row = div("note"), body = div("body"), txt = div("txt", n.text), more = div("more", "Read more", "button");
-        more.type = "button"; more.hidden = true;
-        more.onclick = () => { const o = row.classList.toggle("open"); more.textContent = o ? "Show less" : "Read more"; more.setAttribute("aria-expanded", o); };
-        if (n.title) body.appendChild(div("", n.title, "h3"));
-        body.append(txt, more); row.append(div("num", (i + 1) + "."), body); box.appendChild(row);
-        rows.push([row, txt, more]);
-      });
-      const fit = () => rows.forEach(([row, txt, more]) => { if (!row.classList.contains("open")) more.hidden = txt.scrollHeight <= txt.clientHeight + 2; });
-      fit(); addEventListener("resize", fit); if (document.fonts) document.fonts.ready.then(fit);
+      const host = document.getElementById("notes"), N = notes.length;
+      const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const book = mk("div", "book3d"), bar = mk("div", "turn");
+      const back = mk("button", "", "\u2039 Previous"), where = mk("span"), fwd = mk("button", "", "Next \u203a");
+      back.type = fwd.type = "button"; book.tabIndex = 0; where.setAttribute("aria-live", "polite");
+      book.setAttribute("role", "group"); book.setAttribute("aria-label", "Notes book, use the arrow keys to turn pages");
+      bar.append(back, where, fwd); host.append(book, bar);
+      let at = 0, busy = false, tall = 0;
+
+      const makePage = i => {
+        const n = notes[i], pg = mk("article", "page"), inner = mk("div");
+        if (n.title) inner.appendChild(mk("h3", "", n.title));
+        n.lines.forEach(l => {
+          const p = mk("p"), all = l.map(r => r.t).join("");
+          if (all.includes("\u2192") && all.length < 70) p.className = "center";
+          l.forEach(r => p.appendChild(r.b ? mk("b", "", r.t) : document.createTextNode(r.t)));
+          inner.appendChild(p);
+        });
+        pg.append(inner, mk("div", "no", String(i + 1)));
+        pg.style.minHeight = tall ? tall + "px" : "340px";
+        return pg;
+      };
+      /* on wide screens pages share one height; only a very long note grows taller */
+      const size = () => {
+        tall = 0; let m = 340;
+        if (innerWidth > 700) {
+          const live = book.firstElementChild; if (live) live.remove();
+          for (let i = 0; i < N; i++) { const pg = makePage(i); book.appendChild(pg); m = Math.max(m, pg.offsetHeight); pg.remove(); }
+          tall = Math.min(m, 440);
+        }
+        book.replaceChildren(makePage(at));
+      };
+      const label = () => { where.textContent = "Page " + (at + 1) + " of " + N; back.disabled = at === 0; fwd.disabled = at === N - 1; };
+
+      async function go(d) {
+        const to = at + d;
+        if (busy || to < 0 || to >= N) return;
+        busy = true;
+        const old = book.firstElementChild, neu = makePage(to), leaf = d > 0 ? old : neu, under = d > 0 ? neu : old;
+        book.appendChild(neu); at = to; label();
+        if (!calm && leaf.animate) {
+          leaf.classList.add("turning");
+          const dir = d > 0 ? "normal" : "reverse", t = { duration: 950, easing: "cubic-bezier(.45,.05,.35,1)", direction: dir, fill: "both" };
+          const a = [
+            leaf.animate([{ transform: "rotateY(0deg)", opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: "rotateY(-178deg)", opacity: 0 }], t),
+            leaf.firstElementChild.animate([{ opacity: 1 }, { opacity: 0, offset: 0.42 }, { opacity: 0 }], t),
+            under.animate([{ opacity: 0 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], t)
+          ];
+          await Promise.all(a.map(x => x.finished)).catch(() => {});
+          a.forEach(x => x.cancel());
+        }
+        leaf.classList.remove("turning"); old.remove(); busy = false;
+        if (host.getBoundingClientRect().top < 0) host.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+      }
+      back.onclick = () => go(-1); fwd.onclick = () => go(1);
+      book.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); });
+      let x0 = null, y0 = 0;
+      book.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      book.addEventListener("touchend", e => {
+        if (x0 === null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+      }, { passive: true });
+      size(); label();
+      let w = innerWidth;
+      addEventListener("resize", () => { if (innerWidth !== w && !busy) { w = innerWidth; size(); } });
+      if (document.fonts) document.fonts.ready.then(() => { if (!busy) size(); });
     }
     fetch("/api/notes").then(r => { if (!r.ok) throw 0; return r.text(); }).then(h => {
       const n = parseNotes(h); if (!n.length) throw 0; showNotes(n);
@@ -548,7 +640,7 @@
        Choose one: "milky", "meteors", "cluster", "himalaya".
        Try any without changing code: ankitthapa.com/?sky=cluster */
     const SKY = "cluster";
-    const TURN_MINUTES = 15;  // time for the cluster to make one full turn (bigger = slower)
+    const TURN_MINUTES = 20;  // time for the cluster to make one full turn (bigger = slower)
     function startSky(c, kind) {
       const ctx = c.getContext("2d");
       const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
