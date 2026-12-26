@@ -131,6 +131,13 @@
     }
     .turn button:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.35); }
     .turn button:disabled { opacity: .3; cursor: default; background: transparent; }
+    /* buttons sit above the book, so they stay in the same place whatever the page length */
+    @media (min-width: 701px) {
+      #notes { display: flex; flex-direction: column; scroll-margin-top: 16px; }
+      #notes .turn { order: -1; margin: 0 0 16px; }
+      .book3d.next-side { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2222%22 cy=%2222%22 r=%2219%22 fill=%22%2314121a%22 fill-opacity=%22.8%22 stroke=%22%23f4ebd9%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M18 13l9 9-9 9%22 fill=%22none%22 stroke=%22%23f4ebd9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 22 22, pointer; }
+      .book3d.prev-side { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2244%22 height=%2244%22%3E%3Ccircle cx=%2222%22 cy=%2222%22 r=%2219%22 fill=%22%2314121a%22 fill-opacity=%22.8%22 stroke=%22%23f4ebd9%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M26 13l-9 9 9 9%22 fill=%22none%22 stroke=%22%23f4ebd9%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 22 22, pointer; }
+    }
     @media (max-width: 700px) {
       .page { padding: 30px 20px 18px 42px; }
       .coil { left: -14px; width: 36px; background-size: 36px 24px; }
@@ -224,8 +231,8 @@
       a dense group of very old stars held together by gravity. It is drawn by
       code, not a photo of a real one, so it doesn't have a name. If you watch it
       for a while, you will see that it is slowly rotating. Our galaxy has a giant
-      black hole at its center, but most Globular Clusters are not known to have
-      one. There are around 157 of them known around our galaxy.
+      black hole at its center, called Sagittarius A*, but most Globular Clusters
+      are not known to have one. There are around 157 of them known around our galaxy.
     </p>
 
     <section>
@@ -651,6 +658,18 @@
       }
       back.onclick = () => go(-1); fwd.onclick = () => go(1);
       book.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); });
+      /* with a mouse, click the page itself: left third goes back, the rest goes forward */
+      const side = e => { const q = book.getBoundingClientRect(); return e.clientX < q.left + q.width / 3 ? -1 : 1; };
+      const can = d => at + d >= 0 && at + d < N;
+      const point = e => { const d = e.pointerType === "mouse" && innerWidth > 700 ? side(e) : 0; book.classList.toggle("next-side", d === 1 && can(1)); book.classList.toggle("prev-side", d === -1 && can(-1)); };
+      book.addEventListener("pointermove", point);
+      let downX = 0, downY = 0;
+      book.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; });
+      book.addEventListener("click", e => {
+        if (e.pointerType !== "mouse" || innerWidth <= 700 || e.detail > 1) return;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6 || String(getSelection()).trim()) return;
+        go(side(e)); point(e);
+      });
       let x0 = null, y0 = 0;
       book.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
       book.addEventListener("touchend", e => {
