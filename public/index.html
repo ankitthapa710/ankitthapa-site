@@ -5,29 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ankit Thapa</title>
   <meta name="description" content="Ankit Thapa: physics, gravitational waves, and things I'm learning.">
-  <meta name="theme-color" content="#1b1a19">
+  <meta name="theme-color" content="#070913">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #1b1a19;
-      --text: #e8e6e3;
-      --muted: #8f8b86;
-      --line: #2e2c2a;
-      --link: #e8e6e3;
+      --bg: #070913;
+      --text: #e9e8f2;
+      --muted: #9b99b0;
+      --line: rgba(255,255,255,.12);
+      --link: #e9e8f2;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { -webkit-text-size-adjust: 100%; }
     body {
-      background: var(--bg);
+      background: linear-gradient(180deg, #060812 0%, #0a0c1b 55%, #0d0a1a 100%) fixed;
+      min-height: 100vh;
       color: var(--text);
       font-family: "Inter", system-ui, sans-serif;
       font-size: 16px;
       line-height: 1.7;
       -webkit-font-smoothing: antialiased;
     }
+    #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 45% at 18% 12%, rgba(88,70,170,.20), transparent 70%),
+        radial-gradient(ellipse 55% 40% at 85% 30%, rgba(40,90,170,.16), transparent 70%),
+        radial-gradient(ellipse 70% 50% at 55% 95%, rgba(120,60,150,.14), transparent 70%);
+    }
     main {
+      position: relative;
       max-width: 620px;
       margin: 0 auto;
       padding: 96px 24px 64px;
@@ -35,7 +45,7 @@
     a {
       color: var(--link);
       text-decoration: underline;
-      text-decoration-color: #5a5652;
+      text-decoration-color: rgba(255,255,255,.35);
       text-underline-offset: 3px;
       transition: text-decoration-color .2s;
     }
@@ -70,12 +80,12 @@
     ul.list li:first-child { border-top: 1px solid var(--line); }
     ul.list .meta { color: var(--muted); white-space: nowrap; font-size: 14px; }
 
-    /* Google Doc embed, colors flipped to match the dark page */
+    /* Google Doc embed: colors flipped, page color dropped, so the sky shows through */
     .doc {
       border: 1px solid var(--line);
       border-radius: 8px;
       overflow: hidden;
-      background: #1b1a19;
+      background: rgba(255,255,255,.02);
     }
     .doc iframe {
       display: block;
@@ -83,62 +93,58 @@
       height: 70vh;
       min-height: 480px;
       border: 0;
-      filter: invert(0.9) hue-rotate(180deg);
+      filter: invert(0.9) grayscale(1) contrast(2.4);
+      mix-blend-mode: screen;
     }
 
-    /* Library slider */
+    /* Library tabs + sliders */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+    .tab {
+      font: inherit; font-size: 14px; color: var(--muted); cursor: pointer;
+      background: transparent; border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px;
+      transition: color .2s, border-color .2s, background .2s;
+    }
+    .tab:hover { color: var(--text); border-color: rgba(255,255,255,.3); }
+    .tab[aria-selected="true"] { color: var(--text); background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.35); }
+    .tab .n { opacity: .7; margin-left: 4px; }
+    .panel[hidden] { display: none; }
     .slider { position: relative; margin: 0 -24px; }
     .books {
-      display: flex;
-      gap: 20px;
-      overflow-x: auto;
-      scroll-snap-type: x proximity;
-      scroll-behavior: smooth;
-      padding: 8px 24px 20px;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      display: flex; gap: 20px; overflow-x: auto; padding: 8px 24px 20px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; cursor: grab;
     }
+    .books.dragging { cursor: grabbing; user-select: none; }
     .books::-webkit-scrollbar { display: none; }
-    .book { flex: 0 0 140px; scroll-snap-align: start; }
+    .book { flex: 0 0 140px; }
     .book .cover {
-      aspect-ratio: 2 / 3;
-      border-radius: 4px;
-      overflow: hidden;
-      background: #2a2826;
-      box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 20px rgba(0,0,0,.35);
+      aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; background: #1a1b2c;
+      box-shadow: 0 1px 2px rgba(0,0,0,.5), 0 8px 22px rgba(0,0,0,.45);
       transition: transform .25s;
     }
     .book:hover .cover { transform: translateY(-4px); }
-    .book .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book .cover img { width: 100%; height: 100%; object-fit: cover; display: block; -webkit-user-drag: none; }
     .book .cover .fallback {
       height: 100%; display: flex; align-items: center; justify-content: center;
       padding: 12px; text-align: center;
-      font-family: "Newsreader", Georgia, serif; font-size: 16px; line-height: 1.25;
-      color: var(--text);
+      font-family: "Newsreader", Georgia, serif; font-size: 16px; line-height: 1.25; color: var(--text);
     }
-    .book .title {
-      margin-top: 12px;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 17px; line-height: 1.25;
-    }
+    .book .title { margin-top: 12px; font-family: "Newsreader", Georgia, serif; font-size: 17px; line-height: 1.25; }
     .book .author { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .book .status {
-      display: inline-block; margin-top: 6px;
-      font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+      display: inline-block; margin-top: 6px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
       color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px;
     }
     .arrow {
-      position: absolute; top: 90px; width: 36px; height: 36px; border-radius: 50%;
-      border: 1px solid var(--line); background: rgba(27,26,25,.92); color: var(--text);
-      font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      position: absolute; top: 96px; z-index: 2; width: 38px; height: 38px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.25); background: rgba(10,12,28,.88); color: var(--text);
+      font-size: 20px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: background .2s, opacity .2s;
     }
-    .arrow:hover { background: #2e2c2a; }
-    .arrow[hidden] { display: none; }
-    .arrow.prev { left: 4px; }
-    .arrow.next { right: 4px; }
-    .count { font-size: 13px; color: var(--muted); margin-top: -4px; }
-    @media (hover: none) { .arrow { display: none; } }
+    .arrow:hover { background: rgba(40,44,80,.95); }
+    .arrow:disabled { opacity: .25; cursor: default; }
+    .arrow.prev { left: 6px; }
+    .arrow.next { right: 6px; }
+    .count { font-size: 13px; color: var(--muted); margin: -6px 0 6px; }
 
     footer {
       margin-top: 72px;
@@ -149,6 +155,7 @@
   </style>
 </head>
 <body>
+  <canvas id="sky" aria-hidden="true"></canvas>
   <main>
     <div class="name">Ankit Thapa</div>
 
@@ -184,12 +191,8 @@
 
     <section>
       <h2>Library</h2>
-      <p class="muted">Books I've read, and the one I'm reading now. <span id="count"></span></p>
-      <div class="slider">
-        <button class="arrow prev" id="prev" aria-label="Scroll left" hidden>&#8249;</button>
-        <div class="books" id="books"></div>
-        <button class="arrow next" id="next" aria-label="Scroll right">&#8250;</button>
-      </div>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="panels"></div>
     </section>
 
     <section>
@@ -206,13 +209,16 @@
 
   <script>
     /* ===== YOUR BOOKS =====
-       One line per book. Covers are found automatically from the title and author.
+       One line per book in the right list. Covers are found automatically from title + author.
        Optional extras on a line:
-         isbn: "9780..."   -> use this exact edition's cover
+         isbn: "9780..."   -> use that exact edition's cover
          cover: "name.jpg" -> your own image from the public folder (wins over isbn)
          status: "Reading" -> small label under the book */
-    const BOOKS = [
+    const LIBRARY = {
+      reading: [
       {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "cover": "karamazov.jpg"},
+      ],
+      read: [
       {"title": "Project Hail Mary", "author": "Andy Weir"},
       {"title": "Verity", "author": "Colleen Hoover"},
       {"title": "The Song of Achilles", "author": "Madeline Miller"},
@@ -266,10 +272,104 @@
       {"title": "Elon Musk", "author": "Ashlee Vance"},
       {"title": "I Am Malala", "author": "Malala Yousafzai and Christina Lamb"},
       {"title": "The Diary of a Young Girl", "author": "Anne Frank"},
-    ];
-
-    const box = document.getElementById("books");
-    document.getElementById("count").textContent = "(" + BOOKS.length + " books, scroll sideways \u2192)";
+      {"title": "Can't Hurt Me", "author": "David Goggins"},
+      ],
+      want: [
+      {"title": "One Hundred Years of Solitude", "author": "Gabriel García Márquez"},
+      {"title": "The Master and Margarita", "author": "Mikhail Bulgakov"},
+      {"title": "I Am a Strange Loop", "author": "Douglas R. Hofstadter"},
+      {"title": "The Handmaid's Tale", "author": "Margaret Atwood"},
+      {"title": "Global Rift: The Third World Comes of Age", "author": "L. S. Stavrianos"},
+      {"title": "The Lessons of History", "author": "Will and Ariel Durant"},
+      {"title": "Democracy for Realists", "author": "Christopher H. Achen and Larry M. Bartels"},
+      {"title": "The Denial of Death", "author": "Ernest Becker"},
+      {"title": "Why We Sleep", "author": "Matthew Walker"},
+      {"title": "The Girl Who Kicked the Hornet's Nest", "author": "Stieg Larsson"},
+      {"title": "And Then There Were None", "author": "Agatha Christie"},
+      {"title": "The Girl with the Dragon Tattoo", "author": "Stieg Larsson"},
+      {"title": "The Girl on the Train", "author": "Paula Hawkins"},
+      {"title": "Hyperion", "author": "Dan Simmons"},
+      {"title": "NOS4A2", "author": "Joe Hill"},
+      {"title": "The Courage to Be Disliked", "author": "Ichiro Kishimi and Fumitake Koga"},
+      {"title": "Ishmael", "author": "Daniel Quinn"},
+      {"title": "The Rise and Fall of the Third Reich", "author": "William L. Shirer"},
+      {"title": "Endurance: A Year in Space, A Lifetime of Discovery", "author": "Scott Kelly"},
+      {"title": "Endurance: Shackleton's Incredible Voyage", "author": "Alfred Lansing"},
+      {"title": "The Portable Nietzsche", "author": "Friedrich Nietzsche"},
+      {"title": "The Interpretation of Dreams", "author": "Sigmund Freud"},
+      {"title": "The Antichrist", "author": "Friedrich Nietzsche"},
+      {"title": "The Gay Science", "author": "Friedrich Nietzsche"},
+      {"title": "Thus Spoke Zarathustra", "author": "Friedrich Nietzsche"},
+      {"title": "The Communist Manifesto", "author": "Karl Marx and Friedrich Engels"},
+      {"title": "Beyond Good and Evil", "author": "Friedrich Nietzsche"},
+      {"title": "On the Genealogy of Morals", "author": "Friedrich Nietzsche"},
+      {"title": "Bad Feminist", "author": "Roxane Gay"},
+      {"title": "The Second Sex", "author": "Simone de Beauvoir"},
+      {"title": "Emotional Intelligence", "author": "Daniel Goleman"},
+      {"title": "Fooled by Randomness", "author": "Nassim Nicholas Taleb"},
+      {"title": "The Small Big", "author": "Steve J. Martin, Noah J. Goldstein and Robert B. Cialdini"},
+      {"title": "Turtles All the Way Down", "author": "John Green"},
+      {"title": "QED: The Strange Theory of Light and Matter", "author": "Richard P. Feynman"},
+      {"title": "A People's History of the United States", "author": "Howard Zinn"},
+      {"title": "Water for Elephants", "author": "Sara Gruen"},
+      {"title": "The Da Vinci Code", "author": "Dan Brown"},
+      {"title": "Wuthering Heights", "author": "Emily Brontë"},
+      {"title": "Lord of the Flies", "author": "William Golding"},
+      {"title": "To Kill a Mockingbird", "author": "Harper Lee"},
+      {"title": "The Psychopath Test", "author": "Jon Ronson"},
+      {"title": "Crying in H Mart", "author": "Michelle Zauner"},
+      {"title": "Brave New World", "author": "Aldous Huxley"},
+      {"title": "The Gulag Archipelago", "author": "Aleksandr Solzhenitsyn"},
+      {"title": "Shoe Dog", "author": "Phil Knight"},
+      {"title": "The Third Chimpanzee", "author": "Jared Diamond"},
+      {"title": "Why Evolution Is True", "author": "Jerry A. Coyne"},
+      {"title": "Why I Am Not a Christian", "author": "Bertrand Russell"},
+      {"title": "The End of Faith", "author": "Sam Harris"},
+      {"title": "Educated", "author": "Tara Westover"},
+      {"title": "Becoming", "author": "Michelle Obama"},
+      {"title": "Mortality", "author": "Christopher Hitchens"},
+      {"title": "Fermat's Enigma", "author": "Simon Singh"},
+      {"title": "The Greatest Show on Earth", "author": "Richard Dawkins"},
+      {"title": "Gödel, Escher, Bach", "author": "Douglas R. Hofstadter"},
+      {"title": "The Feynman Lectures on Physics", "author": "Richard P. Feynman"},
+      {"title": "The Blind Watchmaker", "author": "Richard Dawkins"},
+      {"title": "Jabari Tries", "author": "Gaia Cornwall"},
+      {"title": "Seven Brief Lessons on Physics", "author": "Carlo Rovelli"},
+      {"title": "Six Easy Pieces", "author": "Richard P. Feynman"},
+      {"title": "The Reason for God", "author": "Timothy Keller"},
+      {"title": "The Little Prince", "author": "Antoine de Saint-Exupéry"},
+      {"title": "As a Man Thinketh", "author": "James Allen"},
+      {"title": "Siddhartha", "author": "Hermann Hesse"},
+      {"title": "So You Want to Talk About Race", "author": "Ijeoma Oluo"},
+      {"title": "I Know Why the Caged Bird Sings", "author": "Maya Angelou"},
+      {"title": "Between the World and Me", "author": "Ta-Nehisi Coates"},
+      {"title": "The Autobiography of Malcolm X", "author": "Malcolm X and Alex Haley"},
+      {"title": "Nothing to Envy", "author": "Barbara Demick"},
+      {"title": "Born to Run", "author": "Christopher McDougall"},
+      {"title": "The Man Who Mistook His Wife for a Hat", "author": "Oliver Sacks"},
+      {"title": "Dear Ijeawele, or A Feminist Manifesto in Fifteen Suggestions", "author": "Chimamanda Ngozi Adichie"},
+      {"title": "The Glass Castle", "author": "Jeannette Walls"},
+      {"title": "The Omnivore's Dilemma", "author": "Michael Pollan"},
+      {"title": "Hyperbole and a Half", "author": "Allie Brosh"},
+      {"title": "The Warmth of Other Suns", "author": "Isabel Wilkerson"},
+      {"title": "Antifragile", "author": "Nassim Nicholas Taleb"},
+      {"title": "Stiff", "author": "Mary Roach"},
+      {"title": "The Sixth Extinction", "author": "Elizabeth Kolbert"},
+      {"title": "The Emperor of All Maladies", "author": "Siddhartha Mukherjee"},
+      {"title": "The Immortal Life of Henrietta Lacks", "author": "Rebecca Skloot"},
+      {"title": "Predictably Irrational", "author": "Dan Ariely"},
+      {"title": "We Should All Be Feminists", "author": "Chimamanda Ngozi Adichie"},
+      {"title": "Breaking the Spell", "author": "Daniel C. Dennett"},
+      {"title": "The Hard Thing About Hard Things", "author": "Ben Horowitz"},
+      {"title": "Blink", "author": "Malcolm Gladwell"},
+      {"title": "Who Moved My Cheese?", "author": "Spencer Johnson"},
+      {"title": "The Intelligent Investor", "author": "Benjamin Graham"},
+      {"title": "Thinking, Fast and Slow", "author": "Daniel Kahneman"},
+      {"title": "God Is Not Great", "author": "Christopher Hitchens"},
+      {"title": "Jonathan Livingston Seagull", "author": "Richard Bach"},
+      ]
+    };
+    const TABS = [["reading", "Reading"], ["read", "Books I've read"], ["want", "Want to read"]];
 
     const cacheGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const cacheSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -277,36 +377,30 @@
     function setImg(cover, url, title, onFail) {
       const img = new Image();
       img.alt = title + " cover";
-      img.onload = () => {
-        if (img.naturalWidth < 20) return onFail();
-        cover.innerHTML = ""; cover.appendChild(img);
-      };
+      img.draggable = false;
+      img.onload = () => { if (img.naturalWidth < 20) return onFail(); cover.innerHTML = ""; cover.appendChild(img); };
       img.onerror = onFail;
       img.src = url;
     }
-
     function showTitleCard(cover, title) {
       cover.innerHTML = "";
       const f = document.createElement("div");
       f.className = "fallback"; f.textContent = title;
       cover.appendChild(f);
     }
-
     async function findCover(b) {
       const key = "cover:" + b.title + "|" + b.author;
       const saved = cacheGet(key);
       if (saved) return saved;
       const q = "https://openlibrary.org/search.json?limit=1&fields=cover_i&title=" +
-        encodeURIComponent(b.title.replace(/:.*$/, "")) + "&author=" + encodeURIComponent(b.author.split(" and ")[0]);
-      const r = await fetch(q);
-      const j = await r.json();
+        encodeURIComponent(b.title.replace(/:.*$/, "")) + "&author=" + encodeURIComponent(b.author.split(/ and |, /)[0]);
+      const j = await (await fetch(q)).json();
       const id = j.docs && j.docs[0] && j.docs[0].cover_i;
       if (!id) return null;
       const url = "https://covers.openlibrary.org/b/id/" + id + "-L.jpg?default=false";
       cacheSet(key, url);
       return url;
     }
-
     function loadCover(b, cover) {
       const fail = () => showTitleCard(cover, b.title);
       const viaSearch = () => findCover(b).then(u => u ? setImg(cover, u, b.title, fail) : fail()).catch(fail);
@@ -316,40 +410,122 @@
       if (b.cover) setImg(cover, b.cover, b.title, viaIsbn); else viaIsbn();
     }
 
-    const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        io.unobserve(en.target);
-        loadCover(en.target._book, en.target.querySelector(".cover"));
+    function buildSlider(list) {
+      const wrap = document.createElement("div");
+      wrap.className = "slider";
+      const prev = document.createElement("button");
+      prev.className = "arrow prev"; prev.type = "button"; prev.setAttribute("aria-label", "Scroll left"); prev.innerHTML = "&#8249;";
+      const next = document.createElement("button");
+      next.className = "arrow next"; next.type = "button"; next.setAttribute("aria-label", "Scroll right"); next.innerHTML = "&#8250;";
+      const box = document.createElement("div");
+      box.className = "books";
+      wrap.append(prev, box, next);
+
+      const io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          loadCover(en.target._book, en.target.querySelector(".cover"));
+        });
+      }, { root: box, rootMargin: "0px 700px 0px 700px" }) : null;
+
+      list.forEach(b => {
+        const el = document.createElement("div");
+        el.className = "book";
+        const cover = document.createElement("div"); cover.className = "cover";
+        const t = document.createElement("div"); t.className = "title"; t.textContent = b.title;
+        const a = document.createElement("div"); a.className = "author"; a.textContent = b.author;
+        el.append(cover, t, a);
+        if (b.status) { const s = document.createElement("span"); s.className = "status"; s.textContent = b.status; el.appendChild(s); }
+        el._book = b;
+        box.appendChild(el);
+        if (io) io.observe(el); else loadCover(b, cover);
       });
-    }, { root: box, rootMargin: "0px 600px 0px 600px" }) : null;
 
-    BOOKS.forEach(b => {
-      const el = document.createElement("div");
-      el.className = "book";
-      const cover = document.createElement("div");
-      cover.className = "cover";
-      const t = document.createElement("div"); t.className = "title"; t.textContent = b.title;
-      const a = document.createElement("div"); a.className = "author"; a.textContent = b.author;
-      el.append(cover, t, a);
-      if (b.status) { const s = document.createElement("span"); s.className = "status"; s.textContent = b.status; el.appendChild(s); }
-      el._book = b;
-      box.appendChild(el);
-      if (io) io.observe(el); else loadCover(b, cover);
+      /* arrows: always visible, dimmed at the ends (never hidden) */
+      const sync = () => {
+        const max = box.scrollWidth - box.clientWidth;
+        prev.disabled = box.scrollLeft <= 4;
+        next.disabled = box.scrollLeft >= max - 4;
+      };
+      const go = dir => box.scrollTo({ left: box.scrollLeft + dir * Math.max(box.clientWidth * 0.8, 160), behavior: "smooth" });
+      prev.addEventListener("click", () => go(-1));
+      next.addEventListener("click", () => go(1));
+      box.addEventListener("scroll", sync, { passive: true });
+      window.addEventListener("resize", sync);
+
+      /* click-and-drag with a mouse (touch and trackpads already scroll) */
+      let down = false, sx = 0, sl = 0, moved = false;
+      box.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; down = true; moved = false; sx = e.clientX; sl = box.scrollLeft; });
+      window.addEventListener("pointermove", e => {
+        if (!down) return;
+        const dx = e.clientX - sx;
+        if (Math.abs(dx) > 4) { moved = true; box.classList.add("dragging"); }
+        if (moved) box.scrollLeft = sl - dx;
+      });
+      window.addEventListener("pointerup", () => { down = false; box.classList.remove("dragging"); });
+
+      wrap._sync = sync;
+      requestAnimationFrame(sync);
+      return wrap;
+    }
+
+    const tabsEl = document.getElementById("tabs"), panelsEl = document.getElementById("panels");
+    const panels = {};
+    TABS.forEach(([key, label], i) => {
+      const btn = document.createElement("button");
+      btn.className = "tab"; btn.type = "button"; btn.setAttribute("role", "tab");
+      btn.innerHTML = label + ' <span class="n">' + LIBRARY[key].length + "</span>";
+      const panel = document.createElement("div");
+      panel.className = "panel"; panel.setAttribute("role", "tabpanel");
+      panel.appendChild(buildSlider(LIBRARY[key]));
+      panels[key] = { btn, panel };
+      btn.addEventListener("click", () => show(key));
+      tabsEl.appendChild(btn); panelsEl.appendChild(panel);
     });
+    function show(key) {
+      Object.entries(panels).forEach(([k, p]) => {
+        const on = k === key;
+        p.btn.setAttribute("aria-selected", on ? "true" : "false");
+        p.panel.hidden = !on;
+        if (on) requestAnimationFrame(() => p.panel.firstChild._sync());
+      });
+    }
+    show("read");
 
-    /* slider arrows */
-    const prev = document.getElementById("prev"), next = document.getElementById("next");
-    const step = () => Math.max(box.clientWidth * 0.8, 160);
-    prev.onclick = () => box.scrollBy({ left: -step() });
-    next.onclick = () => box.scrollBy({ left: step() });
-    const sync = () => {
-      prev.hidden = box.scrollLeft < 8;
-      next.hidden = box.scrollLeft + box.clientWidth >= box.scrollWidth - 8;
-    };
-    box.addEventListener("scroll", sync, { passive: true });
-    window.addEventListener("resize", sync);
-    sync();
+    /* ===== calm night sky ===== */
+    (function () {
+      const c = document.getElementById("sky"), ctx = c.getContext("2d");
+      const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let w, h, stars = [], dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr;
+        const n = Math.round((innerWidth * innerHeight) / 7000);
+        stars = Array.from({ length: n }, () => ({
+          x: Math.random() * w, y: Math.random() * h,
+          r: (Math.random() * 1.1 + 0.3) * dpr,
+          a: Math.random() * 0.5 + 0.25,
+          p: Math.random() * Math.PI * 2,
+          s: Math.random() * 0.6 + 0.2,
+          v: (Math.random() * 0.03 + 0.005) * dpr,
+          t: Math.random() < 0.12 ? [190, 205, 255] : Math.random() < 0.1 ? [255, 225, 200] : [235, 238, 255]
+        }));
+      }
+      function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (const s of stars) {
+          const tw = still ? 1 : 0.65 + 0.35 * Math.sin(t / 1000 * s.s + s.p);
+          ctx.fillStyle = "rgba(" + s.t[0] + "," + s.t[1] + "," + s.t[2] + "," + (s.a * tw).toFixed(3) + ")";
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+          if (!still) { s.x += s.v; if (s.x > w + 4) s.x = -4; }
+        }
+        if (!still) requestAnimationFrame(draw);
+      }
+      addEventListener("resize", resize);
+      resize();
+      still ? draw(0) : requestAnimationFrame(draw);
+    })();
   </script>
 </body>
 </html>
