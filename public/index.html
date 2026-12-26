@@ -548,7 +548,7 @@
        Choose one: "milky", "meteors", "cluster", "himalaya".
        Try any without changing code: ankitthapa.com/?sky=cluster */
     const SKY = "cluster";
-    const TURN_MINUTES = 20;  // time for the cluster to make one full turn (bigger = slower)
+    const TURN_MINUTES = 15;  // time for the cluster to make one full turn (bigger = slower)
     function startSky(c, kind) {
       const ctx = c.getContext("2d");
       const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
