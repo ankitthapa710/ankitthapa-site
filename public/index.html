@@ -146,6 +146,7 @@
     /* galaxy sentence and hover notes (only when there is room for the galaxy) */
     .with-galaxy { display: none; }
     .has-galaxy .with-galaxy { display: inline; }
+    .has-galaxy .no-galaxy { display: none; }
     #skynote {
       position: fixed; z-index: 5; pointer-events: none; opacity: 0; transform: translateY(6px);
       transition: opacity .25s, transform .25s; padding: 12px 14px; border-radius: 10px;
@@ -206,6 +207,24 @@
     .arrow:disabled { opacity: .25; cursor: default; }
     .arrow.prev { left: 6px; }
     .arrow.next { right: 6px; }
+    .ask { max-width: 560px; padding-bottom: 8px; }
+    .ask p { margin-bottom: 14px; }
+    .ask form { display: grid; gap: 10px; }
+    .ask label { font-size: 13px; color: var(--muted); display: grid; gap: 5px; }
+    .ask input {
+      font: inherit; font-size: 16px; color: var(--text); background: rgba(255,255,255,.06);
+      border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; width: 100%;
+    }
+    .ask input:focus { outline: none; border-color: rgba(255,255,255,.45); }
+    .ask .hp { position: absolute; left: -9999px; }
+    .ask button {
+      justify-self: start; font: inherit; font-size: 14px; color: var(--text); cursor: pointer; margin-top: 4px;
+      background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.3); border-radius: 99px; padding: 8px 20px;
+    }
+    .ask button:hover { background: rgba(255,255,255,.18); }
+    .ask button:disabled { opacity: .5; cursor: default; }
+    .ask .say { min-height: 24px; font-size: 14px; margin: 10px 0 0; }
+    .suggested h3 { font-size: 14px; font-weight: 500; color: var(--muted); margin: 18px 0 8px; }
     .count { font-size: 13px; color: var(--muted); margin: -6px 0 6px; }
 
     .why { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--line); }
@@ -242,7 +261,7 @@
       my free time reading books, learning random things and writing them down here.
     </p>
     <p>
-      The glowing ball of stars you see in the background is a Globular Cluster,
+      The glowing ball of stars you see <span class="with-galaxy">on the right</span><span class="no-galaxy">in the background</span> is a Globular Cluster,
       a dense group of very old stars held together by gravity. It is drawn by
       code, not a photo of a real one, so it doesn't have a name. If you watch it
       for a while, you will see that it is slowly rotating. Our galaxy has a giant
@@ -250,7 +269,7 @@
       are not known to have one. Around 157 of them are known,
       scattered around our galaxy like satellites around the Earth.
       <span class="with-galaxy">On the left, you can see a small galaxy with
-      some of these clusters circling around it.</span>
+      some of these Globular Clusters circling around it.</span>
     </p>
 
     <section>
@@ -300,6 +319,7 @@
     const LIBRARY = {
       reading: [
       {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "cover": "karamazov.jpg"},
+      {"title": "Man and His Symbols", "author": "Carl G. Jung", "status": "Reading"},
       ],
       read: [
       {"title": "Project Hail Mary", "author": "Andy Weir"},
@@ -334,7 +354,6 @@
       {"title": "Freakonomics", "author": "Steven D. Levitt and Stephen J. Dubner"},
       {"title": "Letter to a Christian Nation", "author": "Sam Harris"},
       {"title": "Astrophysics for People in a Hurry", "author": "Neil deGrasse Tyson"},
-      {"title": "Cosmos", "author": "Carl Sagan"},
       {"title": "A Brief History of Time", "author": "Stephen Hawking"},
       {"title": "Atomic Habits", "author": "James Clear"},
       {"title": "Rich Dad Poor Dad", "author": "Robert T. Kiyosaki"},
@@ -358,8 +377,19 @@
       {"title": "The Diary of a Young Girl", "author": "Anne Frank"},
       {"title": "Can't Hurt Me", "author": "David Goggins"},
       {"title": "Twilight of the Idols", "author": "Friedrich Nietzsche"},
+      {"title": "The Way of the Superior Man", "author": "David Deida"},
+      {"title": "Notes from Underground", "author": "Fyodor Dostoevsky"},
+      {"title": "White Nights", "author": "Fyodor Dostoevsky"},
+      {"title": "2 States", "author": "Chetan Bhagat"},
+      {"title": "One Night at the Call Center", "author": "Chetan Bhagat"},
+      {"title": "Palpasa Café", "author": "Narayan Wagle"},
+      {"title": "China Harayeko Manchhe", "author": "Hari Bansha Acharya", "cover": "china-harayeko-manxe.jpg"},
+      {"title": "Seto Dharti", "author": "Amar Neupane", "cover": "https://covers.openlibrary.org/b/id/10347771-L.jpg"},
+      {"title": "Shirish Ko Phool", "author": "Parijat", "cover": "sirish-ko-phool.jpg"},
+      {"title": "Binod Chaudhary: Atmakatha", "author": "Binod Chaudhary", "cover": "https://covers.openlibrary.org/b/id/7374118-L.jpg"},
       ],
       want: [
+      {"title": "Jane Eyre", "author": "Charlotte Brontë"},
       {"title": "One Hundred Years of Solitude", "author": "Gabriel García Márquez"},
       {"title": "The Master and Margarita", "author": "Mikhail Bulgakov"},
       {"title": "I Am a Strange Loop", "author": "Douglas R. Hofstadter"},
@@ -451,6 +481,14 @@
       {"title": "Thinking, Fast and Slow", "author": "Daniel Kahneman"},
       {"title": "God Is Not Great", "author": "Christopher Hitchens"},
       {"title": "Jonathan Livingston Seagull", "author": "Richard Bach"},
+      {"title": "Alcatraz from Inside", "author": "Jim Quillen"},
+      {"title": "Black Holes and Time Warps", "author": "Kip S. Thorne"},
+      {"title": "Guns, Germs, and Steel", "author": "Jared Diamond"},
+      {"title": "World Order", "author": "Henry Kissinger"},
+      {"title": "War and Peace", "author": "Leo Tolstoy"},
+      {"title": "Anna Karenina", "author": "Leo Tolstoy"},
+      {"title": "It Ends with Us", "author": "Colleen Hoover"},
+      {"title": "Pride and Prejudice", "author": "Jane Austen"},
       ]
     };
     const TABS = [["reading", "Reading"], ["read", "Books I've read"], ["want", "Want to read"]];
@@ -568,6 +606,43 @@
       btn.addEventListener("click", () => show(key));
       tabsEl.appendChild(btn); panelsEl.appendChild(panel);
     });
+    /* fourth tab: visitors suggest a book. You approve them at ankitthapa.com/suggestions */
+    (function () {
+      const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+      const btn = mk("button", "tab", "Suggest a book"), panel = mk("div", "panel"), body = mk("div");
+      btn.type = "button"; btn.setAttribute("role", "tab"); panel.setAttribute("role", "tabpanel");
+      const ask = mk("div", "ask"), form = mk("form"), say = mk("p", "say muted"), send = mk("button", "", "Send"), list = mk("div", "suggested");
+      ask.append(mk("p", "", "Write me one or two books you would like me to read."), form, say);
+      const field = (name, text, max, req) => {
+        const l = mk("label", "", text), i = mk("input"); i.name = name; i.maxLength = max; i.required = !!req; i.autocomplete = name === "by" ? "name" : "off";
+        l.appendChild(i); form.appendChild(l); return i;
+      };
+      const title = field("title", "Book title", 120, true); field("author", "Author (optional)", 80); field("by", "Your name (optional)", 40);
+      const hp = field("website", "Leave this empty", 50); hp.parentElement.className = "hp"; hp.tabIndex = -1; hp.parentElement.setAttribute("aria-hidden", "true");
+      form.appendChild(send); say.setAttribute("aria-live", "polite");
+      form.addEventListener("submit", async e => {
+        e.preventDefault(); if (!title.value.trim()) return title.focus();
+        send.disabled = true; say.textContent = "Sending\u2026";
+        try {
+          const r = await fetch("/api/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+          if (r.status === 429) say.textContent = "That's a lot of books for one day! Please come back tomorrow.";
+          else if (!r.ok) throw 0;
+          else { const name = form.by.value; form.reset(); form.by.value = name; say.textContent = "Thank you! I'll take a look. You can add one more if you like."; }
+        } catch (err) {
+          say.textContent = "That didn't go through. You can email it to me instead: ";
+          const a = mk("a", "", "ankitthapa10.at@gmail.com"); a.href = "mailto:ankitthapa10.at@gmail.com?subject=A%20book%20for%20you"; say.appendChild(a);
+        }
+        send.disabled = false;
+      });
+      body.append(ask, list); body._sync = () => { const s = list.querySelector(".slider"); if (s) s._sync(); };
+      panel.appendChild(body); panels.suggest = { btn, panel };
+      btn.addEventListener("click", () => show("suggest"));
+      tabsEl.appendChild(btn); panelsEl.appendChild(panel);
+      fetch("/api/suggest").then(r => r.ok ? r.json() : []).then(b => {
+        if (!Array.isArray(b) || !b.length) return;
+        list.append(mk("h3", "", "Suggested by visitors"), buildSlider(b.map(x => ({ title: x.title, author: x.author || "", status: x.by ? "From " + x.by : "" }))));
+      }).catch(() => {});
+    })();
     function show(key) {
       Object.entries(panels).forEach(([k, p]) => {
         const on = k === key;
