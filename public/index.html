@@ -28,7 +28,7 @@
       -webkit-font-smoothing: antialiased;
     }
     main {
-      max-width: 900px;
+      max-width: 620px;
       margin: 0 auto;
       padding: 96px 24px 64px;
     }
@@ -86,12 +86,20 @@
       filter: invert(0.9) hue-rotate(180deg);
     }
 
-    /* Library */
+    /* Library slider */
+    .slider { position: relative; margin: 0 -24px; }
     .books {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-      gap: 28px 20px;
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-behavior: smooth;
+      padding: 8px 24px 20px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .books::-webkit-scrollbar { display: none; }
+    .book { flex: 0 0 140px; scroll-snap-align: start; }
     .book .cover {
       aspect-ratio: 2 / 3;
       border-radius: 4px;
@@ -105,13 +113,13 @@
     .book .cover .fallback {
       height: 100%; display: flex; align-items: center; justify-content: center;
       padding: 12px; text-align: center;
-      font-family: "Newsreader", Georgia, serif; font-size: 17px; line-height: 1.25;
+      font-family: "Newsreader", Georgia, serif; font-size: 16px; line-height: 1.25;
       color: var(--text);
     }
     .book .title {
       margin-top: 12px;
       font-family: "Newsreader", Georgia, serif;
-      font-size: 19px; line-height: 1.25;
+      font-size: 17px; line-height: 1.25;
     }
     .book .author { font-size: 13px; color: var(--muted); margin-top: 4px; }
     .book .status {
@@ -119,6 +127,18 @@
       font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
       color: var(--muted); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px;
     }
+    .arrow {
+      position: absolute; top: 90px; width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--line); background: rgba(27,26,25,.92); color: var(--text);
+      font-size: 18px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .2s, opacity .2s;
+    }
+    .arrow:hover { background: #2e2c2a; }
+    .arrow[hidden] { display: none; }
+    .arrow.prev { left: 4px; }
+    .arrow.next { right: 4px; }
+    .count { font-size: 13px; color: var(--muted); margin-top: -4px; }
+    @media (hover: none) { .arrow { display: none; } }
 
     footer {
       margin-top: 72px;
@@ -164,8 +184,12 @@
 
     <section>
       <h2>Library</h2>
-      <p class="muted">Books I've read, and the one I'm reading now.</p>
-      <div class="books" id="books"></div>
+      <p class="muted">Books I've read, and the one I'm reading now. <span id="count"></span></p>
+      <div class="slider">
+        <button class="arrow prev" id="prev" aria-label="Scroll left" hidden>&#8249;</button>
+        <div class="books" id="books"></div>
+        <button class="arrow next" id="next" aria-label="Scroll right">&#8250;</button>
+      </div>
     </section>
 
     <section>
@@ -182,44 +206,150 @@
 
   <script>
     /* ===== YOUR BOOKS =====
-       Add one line per book. isbn is optional but gives the right cover
-       (find it on the back of the book or on Amazon/Goodreads).
-       cover: optional, your own image, e.g. "covers/karamazov.jpg"
-       (put the image in the public/covers folder on GitHub). It wins over isbn.
-       status: "Reading" or leave it out for finished books. */
+       One line per book. Covers are found automatically from the title and author.
+       Optional extras on a line:
+         isbn: "9780..."   -> use this exact edition's cover
+         cover: "name.jpg" -> your own image from the public folder (wins over isbn)
+         status: "Reading" -> small label under the book */
     const BOOKS = [
-      { title: "The Brothers Karamazov", author: "Fyodor Dostoevsky", cover: "karamazov2.png", status: "Reading since Sep 24,2026" },
+      {"title": "The Brothers Karamazov", "author": "Fyodor Dostoevsky", "status": "Reading since Sep 24, 2026", "cover": "karamazov.jpg"},
+      {"title": "Project Hail Mary", "author": "Andy Weir"},
+      {"title": "Verity", "author": "Colleen Hoover"},
+      {"title": "The Song of Achilles", "author": "Madeline Miller"},
+      {"title": "The Silent Patient", "author": "Alex Michaelides"},
+      {"title": "Of Mice and Men", "author": "John Steinbeck"},
+      {"title": "The Death of Ivan Ilyich", "author": "Leo Tolstoy"},
+      {"title": "Where the Crawdads Sing", "author": "Delia Owens"},
+      {"title": "Influence: The Psychology of Persuasion", "author": "Robert B. Cialdini"},
+      {"title": "Nudge", "author": "Richard H. Thaler and Cass R. Sunstein"},
+      {"title": "12 Rules for Life", "author": "Jordan B. Peterson"},
+      {"title": "The Stranger", "author": "Albert Camus"},
+      {"title": "Metamorphosis", "author": "Franz Kafka"},
+      {"title": "Crime and Punishment", "author": "Fyodor Dostoevsky"},
+      {"title": "Fahrenheit 451", "author": "Ray Bradbury"},
+      {"title": "The Tipping Point", "author": "Malcolm Gladwell"},
+      {"title": "Animal Farm", "author": "George Orwell"},
+      {"title": "1984", "author": "George Orwell"},
+      {"title": "Do Epic Shit", "author": "Ankur Warikoo"},
+      {"title": "The Art of Happiness", "author": "Dalai Lama and Howard C. Cutler"},
+      {"title": "Into the Wild", "author": "Jon Krakauer"},
+      {"title": "The Selfish Gene", "author": "Richard Dawkins"},
+      {"title": "A Thousand Splendid Suns", "author": "Khaled Hosseini"},
+      {"title": "Utopia for Realists", "author": "Rutger Bregman"},
+      {"title": "21 Lessons for the 21st Century", "author": "Yuval Noah Harari"},
+      {"title": "Outliers", "author": "Malcolm Gladwell"},
+      {"title": "Being Mortal", "author": "Atul Gawande"},
+      {"title": "Factfulness", "author": "Hans Rosling"},
+      {"title": "Homo Deus", "author": "Yuval Noah Harari"},
+      {"title": "Freakonomics", "author": "Steven D. Levitt and Stephen J. Dubner"},
+      {"title": "Letter to a Christian Nation", "author": "Sam Harris"},
+      {"title": "Astrophysics for People in a Hurry", "author": "Neil deGrasse Tyson"},
+      {"title": "Cosmos", "author": "Carl Sagan"},
+      {"title": "A Brief History of Time", "author": "Stephen Hawking"},
+      {"title": "Atomic Habits", "author": "James Clear"},
+      {"title": "Rich Dad Poor Dad", "author": "Robert T. Kiyosaki"},
+      {"title": "Tuesdays with Morrie", "author": "Mitch Albom"},
+      {"title": "The Five People You Meet in Heaven", "author": "Mitch Albom"},
+      {"title": "The Kite Runner", "author": "Khaled Hosseini"},
+      {"title": "The Alchemist", "author": "Paulo Coelho"},
+      {"title": "Why Nations Fail", "author": "Daron Acemoglu and James A. Robinson"},
+      {"title": "What If?", "author": "Randall Munroe"},
+      {"title": "A Short History of Nearly Everything", "author": "Bill Bryson"},
+      {"title": "The Grand Design", "author": "Stephen Hawking and Leonard Mlodinow"},
+      {"title": "Surely You're Joking, Mr. Feynman!", "author": "Richard P. Feynman"},
+      {"title": "The God Delusion", "author": "Richard Dawkins"},
+      {"title": "The Power of Habit", "author": "Charles Duhigg"},
+      {"title": "The Subtle Art of Not Giving a F*ck", "author": "Mark Manson"},
+      {"title": "Man's Search for Meaning", "author": "Viktor E. Frankl"},
+      {"title": "When Breath Becomes Air", "author": "Paul Kalanithi"},
+      {"title": "Sapiens", "author": "Yuval Noah Harari"},
+      {"title": "Elon Musk", "author": "Ashlee Vance"},
+      {"title": "I Am Malala", "author": "Malala Yousafzai and Christina Lamb"},
+      {"title": "The Diary of a Young Girl", "author": "Anne Frank"},
     ];
 
     const box = document.getElementById("books");
+    document.getElementById("count").textContent = "(" + BOOKS.length + " books, scroll sideways \u2192)";
+
+    const cacheGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const cacheSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+    function setImg(cover, url, title, onFail) {
+      const img = new Image();
+      img.alt = title + " cover";
+      img.onload = () => {
+        if (img.naturalWidth < 20) return onFail();
+        cover.innerHTML = ""; cover.appendChild(img);
+      };
+      img.onerror = onFail;
+      img.src = url;
+    }
+
+    function showTitleCard(cover, title) {
+      cover.innerHTML = "";
+      const f = document.createElement("div");
+      f.className = "fallback"; f.textContent = title;
+      cover.appendChild(f);
+    }
+
+    async function findCover(b) {
+      const key = "cover:" + b.title + "|" + b.author;
+      const saved = cacheGet(key);
+      if (saved) return saved;
+      const q = "https://openlibrary.org/search.json?limit=1&fields=cover_i&title=" +
+        encodeURIComponent(b.title.replace(/:.*$/, "")) + "&author=" + encodeURIComponent(b.author.split(" and ")[0]);
+      const r = await fetch(q);
+      const j = await r.json();
+      const id = j.docs && j.docs[0] && j.docs[0].cover_i;
+      if (!id) return null;
+      const url = "https://covers.openlibrary.org/b/id/" + id + "-L.jpg?default=false";
+      cacheSet(key, url);
+      return url;
+    }
+
+    function loadCover(b, cover) {
+      const fail = () => showTitleCard(cover, b.title);
+      const viaSearch = () => findCover(b).then(u => u ? setImg(cover, u, b.title, fail) : fail()).catch(fail);
+      const viaIsbn = () => b.isbn
+        ? setImg(cover, "https://covers.openlibrary.org/b/isbn/" + b.isbn + "-L.jpg?default=false", b.title, viaSearch)
+        : viaSearch();
+      if (b.cover) setImg(cover, b.cover, b.title, viaIsbn); else viaIsbn();
+    }
+
+    const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        io.unobserve(en.target);
+        loadCover(en.target._book, en.target.querySelector(".cover"));
+      });
+    }, { root: box, rootMargin: "0px 600px 0px 600px" }) : null;
+
     BOOKS.forEach(b => {
       const el = document.createElement("div");
       el.className = "book";
       const cover = document.createElement("div");
       cover.className = "cover";
-      const fallback = () => {
-        cover.innerHTML = "";
-        const f = document.createElement("div");
-        f.className = "fallback";
-        f.textContent = b.title;
-        cover.appendChild(f);
-      };
-      if (b.cover || b.isbn) {
-        const img = document.createElement("img");
-        img.alt = b.title + " cover";
-        img.loading = "lazy";
-        img.src = b.cover || ("https://covers.openlibrary.org/b/isbn/" + b.isbn + "-L.jpg?default=false");
-        img.onerror = fallback;
-        cover.appendChild(img);
-      } else {
-        fallback();
-      }
       const t = document.createElement("div"); t.className = "title"; t.textContent = b.title;
       const a = document.createElement("div"); a.className = "author"; a.textContent = b.author;
       el.append(cover, t, a);
       if (b.status) { const s = document.createElement("span"); s.className = "status"; s.textContent = b.status; el.appendChild(s); }
+      el._book = b;
       box.appendChild(el);
+      if (io) io.observe(el); else loadCover(b, cover);
     });
+
+    /* slider arrows */
+    const prev = document.getElementById("prev"), next = document.getElementById("next");
+    const step = () => Math.max(box.clientWidth * 0.8, 160);
+    prev.onclick = () => box.scrollBy({ left: -step() });
+    next.onclick = () => box.scrollBy({ left: step() });
+    const sync = () => {
+      prev.hidden = box.scrollLeft < 8;
+      next.hidden = box.scrollLeft + box.clientWidth >= box.scrollWidth - 8;
+    };
+    box.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
   </script>
 </body>
 </html>
