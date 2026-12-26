@@ -29,16 +29,9 @@
       -webkit-font-smoothing: antialiased;
     }
     #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-      background:
-        radial-gradient(ellipse 60% 45% at 18% 12%, rgba(88,70,170,.20), transparent 70%),
-        radial-gradient(ellipse 55% 40% at 85% 30%, rgba(40,90,170,.16), transparent 70%),
-        radial-gradient(ellipse 70% 50% at 55% 95%, rgba(120,60,150,.14), transparent 70%);
-    }
     main {
       position: relative;
-      max-width: 620px;
+      max-width: 860px;
       margin: 0 auto;
       padding: 96px 24px 64px;
     }
@@ -96,6 +89,24 @@
       filter: invert(0.9) grayscale(1) contrast(2.4);
       mix-blend-mode: screen;
     }
+
+    /* Notes drawn from the Google Doc */
+    .note { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .note:first-child { border-top: 1px solid var(--line); }
+    .note .num { flex: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 27px; }
+    .note .body { min-width: 0; flex: 1; }
+    .note h3 { font-size: 16px; font-weight: 600; line-height: 27px; }
+    .note .txt {
+      color: #c9c8d6; font-size: 15px; line-height: 1.65; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+    }
+    .note.open .txt { display: block; white-space: pre-line; }
+    .more {
+      font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 4px 0 0; cursor: pointer;
+      text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.3);
+    }
+    .more:hover { color: var(--text); }
+    .more[hidden], .doc[hidden] { display: none; }
 
     /* Library tabs + sliders */
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
@@ -181,12 +192,8 @@
 
     <section>
       <h2>Things I learned recently</h2>
-      <div class="doc">
-        <iframe
-          src="https://docs.google.com/document/d/e/2PACX-1vTcbQvLZz63wP6-MHmzKjQHSTHXt44__15QyHSMbkf_AO2MwtsRhiooR6gyk7N3khO6XdEhfbezC9bY/pub?embedded=true"
-          title="Things I learned recently"
-          loading="lazy"></iframe>
-      </div>
+      <div id="notes"></div>
+      <div class="doc" id="docbox" hidden></div>
     </section>
 
     <section>
@@ -273,6 +280,7 @@
       {"title": "I Am Malala", "author": "Malala Yousafzai and Christina Lamb"},
       {"title": "The Diary of a Young Girl", "author": "Anne Frank"},
       {"title": "Can't Hurt Me", "author": "David Goggins"},
+      {"title": "Twilight of the Idols", "author": "Friedrich Nietzsche"},
       ],
       want: [
       {"title": "One Hundred Years of Solitude", "author": "Gabriel García Márquez"},
@@ -295,7 +303,6 @@
       {"title": "The Rise and Fall of the Third Reich", "author": "William L. Shirer"},
       {"title": "Endurance: A Year in Space, A Lifetime of Discovery", "author": "Scott Kelly"},
       {"title": "Endurance: Shackleton's Incredible Voyage", "author": "Alfred Lansing"},
-      {"title": "The Portable Nietzsche", "author": "Friedrich Nietzsche"},
       {"title": "The Interpretation of Dreams", "author": "Sigmund Freud"},
       {"title": "The Antichrist", "author": "Friedrich Nietzsche"},
       {"title": "The Gay Science", "author": "Friedrich Nietzsche"},
@@ -493,39 +500,155 @@
     }
     show("read");
 
-    /* ===== calm night sky ===== */
-    (function () {
-      const c = document.getElementById("sky"), ctx = c.getContext("2d");
+    /* ===== NOTES =====
+       Read live from your Google Doc. A numbered item (or a star line) starts a new note.
+       The first short line of a note becomes its title. */
+    const DOC_URL = "https://docs.google.com/document/d/e/2PACX-1vTcbQvLZz63wP6-MHmzKjQHSTHXt44__15QyHSMbkf_AO2MwtsRhiooR6gyk7N3khO6XdEhfbezC9bY/pub?embedded=true";
+    function parseNotes(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const root = doc.querySelector("#contents") || doc.body;
+      const text = el => { const k = el.cloneNode(true); k.querySelectorAll("br").forEach(b => b.replaceWith("\n")); return k.textContent.replace(/\u00a0/g, " ").trim(); };
+      const notes = []; let cur = null;
+      root.querySelectorAll("li, p, h2, h3, h4").forEach(el => {
+        if (el.tagName === "P" && el.closest("li")) return;
+        const t = text(el);
+        if (!t) return;
+        if (/^[\s\u2726\u2727\u2756*]+$/.test(t)) { cur = null; return; }
+        const numbered = el.tagName === "LI" && el.parentElement.tagName === "OL";
+        if (!cur || numbered) { cur = { t: "" }; notes.push(cur); }
+        cur.t += (cur.t ? "\n" : "") + (el.tagName === "LI" && !numbered ? "\u2022 " : "") + t;
+      });
+      return notes.map(n => {
+        const i = n.t.indexOf("\n");
+        return i > 0 && i <= 100 ? { title: n.t.slice(0, i).trim(), text: n.t.slice(i).trim() } : { title: "", text: n.t };
+      });
+    }
+    function showNotes(notes) {
+      const box = document.getElementById("notes"), rows = [];
+      const div = (cls, txt, tag) => { const e = document.createElement(tag || "div"); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+      notes.forEach((n, i) => {
+        const row = div("note"), body = div("body"), txt = div("txt", n.text), more = div("more", "Read more", "button");
+        more.type = "button"; more.hidden = true;
+        more.onclick = () => { const o = row.classList.toggle("open"); more.textContent = o ? "Show less" : "Read more"; more.setAttribute("aria-expanded", o); };
+        if (n.title) body.appendChild(div("", n.title, "h3"));
+        body.append(txt, more); row.append(div("num", (i + 1) + "."), body); box.appendChild(row);
+        rows.push([row, txt, more]);
+      });
+      const fit = () => rows.forEach(([row, txt, more]) => { if (!row.classList.contains("open")) more.hidden = txt.scrollHeight <= txt.clientHeight + 2; });
+      fit(); addEventListener("resize", fit); if (document.fonts) document.fonts.ready.then(fit);
+    }
+    fetch("/api/notes").then(r => { if (!r.ok) throw 0; return r.text(); }).then(h => {
+      const n = parseNotes(h); if (!n.length) throw 0; showNotes(n);
+    }).catch(() => {
+      const d = document.getElementById("docbox"), f = document.createElement("iframe");
+      f.src = DOC_URL; f.title = "Things I learned recently"; d.appendChild(f); d.hidden = false;
+    });
+
+    /* ===== BACKGROUND =====
+       Choose one: "milky", "meteors", "cluster", "himalaya".
+       Try any without changing code: ankitthapa.com/?sky=cluster */
+    const SKY = "cluster";
+    const TURN_MINUTES = 20;  // time for the cluster to make one full turn (bigger = slower)
+    function startSky(c, kind) {
+      const ctx = c.getContext("2d");
       const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let w, h, stars = [], dpr = 1;
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        w = c.width = innerWidth * dpr; h = c.height = innerHeight * dpr;
-        const n = Math.round((innerWidth * innerHeight) / 7000);
-        stars = Array.from({ length: n }, () => ({
-          x: Math.random() * w, y: Math.random() * h,
-          r: (Math.random() * 1.1 + 0.3) * dpr,
-          a: Math.random() * 0.5 + 0.25,
-          p: Math.random() * Math.PI * 2,
-          s: Math.random() * 0.6 + 0.2,
-          v: (Math.random() * 0.03 + 0.005) * dpr,
-          t: Math.random() < 0.12 ? [190, 205, 255] : Math.random() < 0.1 ? [255, 225, 200] : [235, 238, 255]
-        }));
-      }
-      function draw(t) {
-        ctx.clearRect(0, 0, w, h);
-        for (const s of stars) {
-          const tw = still ? 1 : 0.65 + 0.35 * Math.sin(t / 1000 * s.s + s.p);
-          ctx.fillStyle = "rgba(" + s.t[0] + "," + s.t[1] + "," + s.t[2] + "," + (s.a * tw).toFixed(3) + ")";
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
-          if (!still) { s.x += s.v; if (s.x > w + 4) s.x = -4; }
+      let W, H, D, bg, layer, tw = [], meteor = null, nextMeteor = 2500, raf = 0, run = 0;
+      const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+      let R;
+      const gauss = () => (R() + R() + R() + R() - 2) / 0.58;
+      const mk = (w, h) => { const o = document.createElement("canvas"); o.width = Math.round(w * D); o.height = Math.round(h * D); const x = o.getContext("2d"); x.scale(D, D); return [o, x]; };
+      const COL = ["255,255,255", "214,226,255", "186,206,255", "255,240,220", "255,220,186"];
+      const pick = () => COL[Math.floor(R() * COL.length)];
+      function dot(x, px, py, r, col, a) {
+        if (r > 1.1) {
+          const g = x.createRadialGradient(px, py, 0, px, py, r * 5);
+          g.addColorStop(0, "rgba(" + col + "," + a * 0.35 + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
+          x.fillStyle = g; x.beginPath(); x.arc(px, py, r * 5, 0, 6.3); x.fill();
         }
-        if (!still) requestAnimationFrame(draw);
+        x.fillStyle = "rgba(" + col + "," + a + ")"; x.beginPath(); x.arc(px, py, r, 0, 6.3); x.fill();
       }
-      addEventListener("resize", resize);
-      resize();
-      still ? draw(0) : requestAnimationFrame(draw);
-    })();
+      function puff(x, px, py, r, col, a) {
+        const g = x.createRadialGradient(px, py, 0, px, py, r);
+        g.addColorStop(0, "rgba(" + col + "," + a + ")"); g.addColorStop(1, "rgba(" + col + ",0)");
+        x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r);
+      }
+      function base(x, stops) { const g = x.createLinearGradient(0, 0, 0, H); stops.forEach(s => g.addColorStop(s[0], s[1])); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+      function field(x, per, maxY) {
+        const n = W * H / per;
+        for (let i = 0; i < n; i++) {
+          const m = Math.pow(R(), 5), py = R() * (maxY || H), fade = maxY ? 1 - Math.pow(py / maxY, 3) : 1;
+          dot(x, R() * W, py, 0.35 + m * 1.25, pick(), (0.25 + 0.65 * R()) * fade);
+        }
+      }
+      function twinkle(n, maxY) { tw = Array.from({ length: n }, () => ({ x: R() * W, y: R() * (maxY || H), r: 0.7 + R() * 0.8, c: pick(), p: R() * 6.3, s: 0.3 + R() * 0.7 })); }
+
+      function build() {
+        W = c.clientWidth; H = c.clientHeight; D = Math.min(window.devicePixelRatio || 1, 2);
+        if (!W || !H) return;
+        c.width = Math.round(W * D); c.height = Math.round(H * D);
+        R = rng(20261226); layer = null; tw = []; let x; [bg, x] = mk(W, H);
+        const S = Math.max(W, H);
+        if (kind === "milky") {
+          base(x, [[0, "#04060d"], [1, "#080b16"]]);
+          const ang = -0.62, ca = Math.cos(ang), sa = Math.sin(ang), L = Math.hypot(W, H), wd = Math.min(W, H) * 0.17;
+          const at = (u, v) => [W * 0.5 + u * ca - v * sa, H * 0.5 + u * sa + v * ca];
+          for (let i = 0; i < 260; i++) { const u = (R() - 0.5) * L, p = at(u, gauss() * wd * 0.8), core = Math.exp(-Math.pow(u / (L * 0.2), 2)); puff(x, p[0], p[1], wd * (0.5 + R()), R() < 0.3 + core * 0.4 ? "190,160,150" : R() < 0.5 ? "110,120,175" : "125,105,160", 0.018 + 0.022 * core); }
+          for (let i = 0; i < 120; i++) { const p = at((R() - 0.5) * L, gauss() * wd * 0.22 + wd * 0.1); puff(x, p[0], p[1], wd * (0.15 + R() * 0.4), "4,6,13", 0.16); }
+          const n = W * H / 260;
+          for (let i = 0; i < n; i++) { const p = at((R() - 0.5) * L, gauss() * wd * 1.1); dot(x, p[0], p[1], 0.25 + R() * 0.45, pick(), 0.15 + 0.45 * R()); }
+          field(x, 2200); twinkle(30);
+        } else if (kind === "meteors") {
+          base(x, [[0, "#060a18"], [0.6, "#0b1228"], [1, "#131d3b"]]);
+          field(x, 3600); twinkle(26);
+        } else if (kind === "cluster") {
+          base(x, [[0, "#04050b"], [1, "#07080f"]]);
+          field(x, 6500);
+          const Z = S * 0.95; let y; [layer, y] = mk(Z, Z); layer._z = Z;
+          const a0 = S * 0.055, dim = W < 700 ? 0.55 : 0.9;
+          puff(y, Z / 2, Z / 2, a0 * 3.2, "255,226,190", 0.16 * dim); puff(y, Z / 2, Z / 2, a0 * 1.3, "255,236,212", 0.2 * dim);
+          for (let i = 0; i < 4200; i++) {
+            const r = a0 / Math.sqrt(Math.pow(R(), -2 / 3) - 1); if (r > Z / 2) continue;
+            const ct = 2 * R() - 1, rp = r * Math.sqrt(1 - ct * ct), t = R() * 6.283, k = R(), m = Math.pow(R(), 6);
+            dot(y, Z / 2 + rp * Math.cos(t), Z / 2 + rp * Math.sin(t), 0.35 + m * 1.2, k < 0.45 ? "255,222,180" : k < 0.6 ? "255,190,140" : k < 0.93 ? "255,250,240" : "170,200,255", (0.3 + 0.6 * R()) * dim);
+          }
+        } else {
+          base(x, [[0, "#050817"], [0.55, "#0d1530"], [0.82, "#1f2a4d"], [1, "#2b3157"]]);
+          field(x, 2600, H * 0.86); twinkle(26, H * 0.6);
+          [["#18203f", 0.80, 0.13, 3], ["#0e142b", 0.88, 0.10, 8], ["#060917", 0.95, 0.06, 21]].forEach(m => {
+            R = rng(m[3] * 7919); let p = [0, 0.2, 0]; p = [R() * 0.4, 0.9, R() * 0.5, 1, R() * 0.4]; let rough = 0.42;
+            while (p.length < W / 3) { const q = []; for (let i = 0; i < p.length - 1; i++) { q.push(p[i], (p[i] + p[i + 1]) / 2 + (R() - 0.5) * rough); } q.push(p[p.length - 1]); p = q; rough *= 0.52; }
+            x.fillStyle = m[0]; x.beginPath(); x.moveTo(0, H);
+            p.forEach((v, i) => x.lineTo(i / (p.length - 1) * W, H * (m[1] - (v - 0.4) * m[2]))); x.lineTo(W, H); x.fill();
+          });
+        }
+      }
+      function frame(t) {
+        if (!bg) return;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(D, 0, 0, D, 0, 0);
+        if (layer) { const z = layer._z; ctx.save(); ctx.translate(W * (W < 700 ? 0.5 : 0.82), H * 0.36); ctx.rotate(still ? 0 : t / 60000 / TURN_MINUTES * 6.28319); ctx.drawImage(layer, -z / 2, -z / 2, z, z); ctx.restore(); }
+        for (const s of tw) dot(ctx, s.x, s.y, s.r, s.c, still ? 0.7 : 0.45 + 0.4 * Math.sin(t / 1000 * s.s + s.p));
+        if (kind === "meteors" && !still) {
+          if (!meteor && t > nextMeteor) meteor = { t0: t, x: W * (0.15 + Math.random() * 0.75), y: H * Math.random() * 0.4, d: Math.random() < 0.5 ? 1 : -1, l: 120 + Math.random() * 120 };
+          if (meteor) {
+            const k = (t - meteor.t0) / 1100;
+            if (k >= 1) { meteor = null; nextMeteor = t + 5000 + Math.random() * 6000; }
+            else {
+              const X = meteor.x + meteor.d * k * 420, Y = meteor.y + k * 190, l = meteor.l * Math.sin(k * 3.14), a = Math.sin(k * 3.14) * 0.85;
+              const g = ctx.createLinearGradient(X, Y, X - meteor.d * l, Y - l * 0.45); g.addColorStop(0, "rgba(235,242,255," + a + ")"); g.addColorStop(1, "rgba(235,242,255,0)");
+              ctx.strokeStyle = g; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X - meteor.d * l, Y - l * 0.45); ctx.stroke();
+            }
+          }
+        }
+      }
+      let last = 0;
+      function loop(t) { if (t - last > 30) { last = t; frame(t); } raf = requestAnimationFrame(loop); }
+      let rw = 0;
+      addEventListener("resize", () => { if (c.clientWidth === rw && Math.abs(c.clientHeight - H) < 140) return; rw = c.clientWidth; build(); frame(last); });
+      rw = c.clientWidth; build();
+      if (still) frame(0); else raf = requestAnimationFrame(loop);
+      return () => cancelAnimationFrame(raf);
+    }
+    startSky(document.getElementById("sky"), new URLSearchParams(location.search).get("sky") || SKY);
   </script>
 </body>
 </html>
