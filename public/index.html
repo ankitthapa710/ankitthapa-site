@@ -249,7 +249,17 @@
     .why summary:hover, .why[open] summary { color: var(--text); }
     .why[open] summary { margin-bottom: 14px; }
     .why p { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 10px; text-align: left; text-wrap: pretty; }
-    /* Me: photos */
+    /* Me: photos, closed until someone clicks */
+    .peek summary { display: inline-block; cursor: pointer; list-style: none; font-size: 15px; color: var(--text); padding: 4px 0; }
+    .peek summary::-webkit-details-marker { display: none; }
+    .peek summary::after { content: "\25BE"; display: inline-block; margin-left: 8px; color: var(--muted); transition: transform .2s; }
+    .peek[open] summary::after { transform: rotate(180deg); }
+    .peek summary:hover { text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
+    .peek summary:focus:not(:focus-visible) { outline: none; }
+    .peek summary:focus-visible { outline: 1px solid rgba(255,255,255,.3); outline-offset: 5px; border-radius: 4px; }
+    .peek .shut, .peek[open] .open { display: none; }
+    .peek[open] .shut { display: inline; }
+    .peek[open] summary { margin-bottom: 16px; }
     .shotrow { display: flex; gap: 16px; align-items: flex-start; }
     .shotrow + .shotrow { margin-top: 22px; }
     .shot { flex: .8 1 0; font: inherit; text-align: left; color: var(--muted); background: none; border: 0; padding: 0; cursor: zoom-in; min-width: 0; }
@@ -334,7 +344,10 @@
 
     <section id="me">
       <h2>Me</h2>
-      <div class="shots" id="shots"></div>
+      <details class="peek">
+        <summary><span class="open">Show photos</span><span class="shut">Hide photos</span></summary>
+        <div class="shots" id="shots"></div>
+      </details>
     </section>
 
     <section>
@@ -904,7 +917,7 @@
       {"name": "chicago-fountain", "caption": "Buckingham Fountain, Chicago"},
 
       {"name": "annapurna-trail", "caption": "On the way, Annapurna Circuit Trek", "wide": true, "newRow": true},
-      {"name": "tilicho-lake", "caption": "Tilicho Lake, Annapurna Circuit Trek", "wide": true},
+      {"name": "tilicho-lake", "caption": "Tilicho Lake (4,919 m), Annapurna Circuit Trek", "wide": true},
       {"name": "thorong-la", "caption": "Thorong La Pass (5,416 m), Annapurna Circuit Trek", "wide": true},
 
       {"name": "thorong-team", "caption": "The team at Thorong La Pass, Annapurna Circuit Trek", "wide": true, "newRow": true},
