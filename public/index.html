@@ -147,6 +147,10 @@
     .with-galaxy { display: none; }
     .has-galaxy .with-galaxy { display: inline; }
     .has-galaxy .no-galaxy { display: none; }
+    /* phones have no empty side for the galaxy, so it gets its own strip under the bio */
+    .phone-only { display: none; }
+    #minigal { width: calc(100% + 48px); height: 256px; margin: 12px -24px -24px; }
+    @media (max-width: 699px) { span.phone-only { display: inline; } canvas.phone-only { display: block; } }
     #skynote {
       position: fixed; z-index: 5; pointer-events: none; opacity: 0; transform: translateY(6px);
       transition: opacity .25s, transform .25s; padding: 12px 14px; border-radius: 10px;
@@ -245,6 +249,30 @@
     .why summary:hover, .why[open] summary { color: var(--text); }
     .why[open] summary { margin-bottom: 14px; }
     .why p { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 10px; text-align: left; text-wrap: pretty; }
+    /* Me: photos */
+    .shotrow { display: flex; gap: 16px; align-items: flex-start; }
+    .shotrow + .shotrow { margin-top: 22px; }
+    .shot { flex: .8 1 0; font: inherit; text-align: left; color: var(--muted); background: none; border: 0; padding: 0; cursor: zoom-in; min-width: 0; }
+    .shot img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #1a1b2c; box-shadow: 0 8px 22px rgba(0,0,0,.45); transition: transform .25s; }
+    .shot.wide { flex: 1.3333 1 0; }
+    .shot.wide img { aspect-ratio: 4 / 3; }
+    .shot:hover img { transform: translateY(-4px); }
+    .shot span { display: block; margin-top: 10px; font-size: 13px; line-height: 1.45; }
+    @media (max-width: 699px) {
+      .shotrow { display: contents; }
+      .shots { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 12px; scroll-snap-type: x mandatory; scroll-padding: 0 24px; scrollbar-width: none; }
+      .shots::-webkit-scrollbar { display: none; }
+      .shot { --h: min(68vw, 340px); flex: 0 0 calc(var(--h) * .8); scroll-snap-align: start; }
+      .shot.wide { flex: 0 0 calc(var(--h) * 4 / 3); }
+    }
+    #viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: rgba(3,4,9,.95); color: var(--text); }
+    #viewer::backdrop { background: transparent; }
+    #viewer[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+    #viewer img { max-width: 94vw; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); object-fit: contain; border-radius: 6px; }
+    #viewer p { margin: 0; font-size: 14px; color: var(--muted); text-align: center; padding: 0 20px; }
+    #viewer button { position: absolute; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(10,12,28,.8); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
+    #viewer .x { top: 14px; right: 14px; } #viewer .b { left: 14px; top: calc(50% - 21px); } #viewer .f { right: 14px; top: calc(50% - 21px); }
+
     footer {
       margin-top: 72px;
       font-size: 13px;
@@ -278,7 +306,10 @@
       scattered around our galaxy like satellites around the Earth.
       <span class="with-galaxy">On the left, you can see a small galaxy with
       some of these Globular Clusters circling around it.</span>
+      <span class="phone-only">Below, you can see a small galaxy with
+      some of these Globular Clusters circling around it.</span>
     </p>
+    <canvas id="minigal" class="phone-only" aria-hidden="true"></canvas>
 
     <section>
       <h2>Now</h2>
@@ -301,6 +332,11 @@
       <div id="panels"></div>
     </section>
 
+    <section id="me">
+      <h2>Me</h2>
+      <div class="shots" id="shots"></div>
+    </section>
+
     <section>
       <h2>Elsewhere</h2>
       <ul class="list">
@@ -312,7 +348,7 @@
     <footer>DAMAK · POTSDAM</footer>
     <details class="why">
       <summary>Why this site exists</summary>
-      <p>I made this website so I can be held accountable for my laziness. People might be checking it without ever telling me, or at least I'd like to think so, and that makes me want to keep maintaining it, updating it and learning.</p>
+      <p>I made this website so I can be held accountable for my laziness. People might be checking it without me knowing, or at least I'd like to think so, and that makes me want to keep maintaining it, updating it and learning.</p>
       <p>I also made it just out of curiosity. I am not a computer science student, so I wanted to know how websites, GitHub, Cloudflare hosting and the internet work. So I created this, paying $12 per year, to test it all out.</p>
     </details>
   </main>
@@ -858,6 +894,49 @@
       f.src = DOC_URL; f.title = "Things I learned recently"; d.appendChild(f); d.hidden = false;
     });
 
+    /* ===== MY PHOTOS =====
+       For each one, public/photos needs name.jpg (small) and name-full.jpg (opens on click).
+       wide: true is for photos taken sideways. newRow: true starts a new row. */
+    const PHOTOS = [
+      {"name": "golden-gate", "caption": "Golden Gate Bridge, San Francisco"},
+      {"name": "houston-shuttle", "caption": "Space Center Houston"},
+      {"name": "chicago-skyline", "caption": "Chicago skyline and Lake Michigan"},
+      {"name": "chicago-fountain", "caption": "Buckingham Fountain, Chicago"},
+
+      {"name": "annapurna-trail", "caption": "On the way, Annapurna Circuit Trek", "wide": true, "newRow": true},
+      {"name": "tilicho-lake", "caption": "Tilicho Lake, Annapurna Circuit Trek", "wide": true},
+      {"name": "thorong-la", "caption": "Thorong La Pass (5,416 m), Annapurna Circuit Trek", "wide": true},
+
+      {"name": "thorong-team", "caption": "The team at Thorong La Pass, Annapurna Circuit Trek", "wide": true, "newRow": true},
+      {"name": "everest-trek", "caption": "Suspension bridge, Everest Base Camp Trek", "wide": true},
+      {"name": "everest-view", "caption": "On the way to Everest Base Camp", "wide": true},
+    ];
+    (function () {
+      const box = document.getElementById("shots"), view = document.createElement("dialog"); view.id = "viewer";
+      const big = document.createElement("img"), cap = document.createElement("p"); let at = 0;
+      const btn = (cls, label, text, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.setAttribute("aria-label", label); b.textContent = text; b.addEventListener("click", fn); return b; };
+      const show = i => {
+        at = (i + PHOTOS.length) % PHOTOS.length; const f = PHOTOS[at];
+        big.src = "photos/" + f.name + ".jpg"; big.alt = f.caption; cap.textContent = f.caption;
+        const full = new Image(); full.onload = () => { if (PHOTOS[at] === f) big.src = full.src; }; full.src = "photos/" + f.name + "-full.jpg"; /* sharp one swaps in when ready */
+      };
+      view.append(big, cap, btn("x", "Close", "\u00d7", () => view.close()), btn("b", "Previous photo", "\u2039", () => show(at - 1)), btn("f", "Next photo", "\u203a", () => show(at + 1)));
+      view.addEventListener("click", e => { if (e.target === view) view.close(); });
+      view.addEventListener("keydown", e => { if (e.key === "ArrowLeft") show(at - 1); if (e.key === "ArrowRight") show(at + 1); });
+      let sx = null; view.addEventListener("touchstart", e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
+      view.addEventListener("touchend", e => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50 && !(window.visualViewport && visualViewport.scale > 1.05)) show(at + (d < 0 ? 1 : -1)); }, { passive: true });
+      document.body.appendChild(view);
+      PHOTOS.forEach((f, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = f.wide ? "shot wide" : "shot";
+        const im = document.createElement("img"), t = document.createElement("span"); im.loading = "lazy"; im.width = f.wide ? 1200 : 900; im.height = f.wide ? 900 : 1125; im.alt = ""; t.textContent = f.caption;
+        im.onerror = () => { b.remove(); if (!box.querySelector(".shot")) document.getElementById("me").hidden = true; };
+        im.src = "photos/" + f.name + ".jpg"; b.append(im, t);
+        b.addEventListener("click", () => { show(i); view.showModal(); });
+        if (!i || f.newRow) { const row = document.createElement("div"); row.className = "shotrow"; box.appendChild(row); }
+        box.lastChild.appendChild(b);
+      });
+    })();
+
     /* ===== BACKGROUND =====
        Choose one: "milky", "meteors", "cluster", "himalaya".
        Try any without changing code: ankitthapa.com/?sky=cluster */
@@ -943,8 +1022,13 @@
         c._ball = kind === "cluster" && W >= 700 ? { x: W * 0.82, y: H * 0.36, rad: Math.max(W, H) * 0.11 } : null;
         const M = (W - 812) / 2;               // width of the empty margin
         if (M < 130) return;                   // no room (phones, small windows)
+        const rad = Math.min(M * 0.44, 170);
+        gal = makeGalaxy(rad); gal.x = Math.max(M / 2, rad * 0.95); gal.y = H * 0.56;
+        c._gal = { x: gal.x, y: gal.y, rad: rad * 1.12, room: M }; document.body.classList.add("has-galaxy");
+      }
+      function makeGalaxy(rad) {
         R = rng(157);
-        const rad = Math.min(M * 0.44, 170), Z = rad * 2.3, [disk, x] = mk(Z, Z), c0 = Z / 2;
+        const Z = rad * 2.3, [disk, x] = mk(Z, Z), c0 = Z / 2;
         puff(x, c0, c0, rad, "120,140,210", 0.20); puff(x, c0, c0, rad * 0.5, "255,225,185", 0.30);
         const arms = 2, wind = 3.6;
         for (let i = 0; i < 170; i++) {
@@ -965,11 +1049,27 @@
           const q = 0.42 + 0.72 * R(), ct = 2 * R() - 1;
           return { a: q * rad, i: Math.acos(ct), n: R() * 6.283, p: R() * 6.283, w: 6.283 / (55 * Math.pow(q / 0.6, 1.2)) * (R() < 0.5 ? -1 : 1), s: 0.55 + 0.45 * R() };
         });
-        gal = { x: Math.max(M / 2, rad * 0.95), y: H * 0.56, rad, Z, disk, ball, gcs };
-        c._gal = { x: gal.x, y: gal.y, rad: rad * 1.12, room: M }; document.body.classList.add("has-galaxy");
+        return { x: 0, y: 0, rad, Z, disk, ball, gcs };
       }
-      function drawGalaxy(t) {
-        const G = gal, sec = still ? 0 : t / 1000, inc = 1.12, tilt = -0.42, ci = Math.cos(inc), si = Math.sin(inc);
+      /* the same galaxy in its own strip, phones only */
+      const mc = document.getElementById("minigal"), mx = mc.getContext("2d"); let mini = null;
+      function buildMini() {
+        mini = null; const w = mc.clientWidth, h = mc.clientHeight; if (!w || !h) return;
+        mc.width = Math.round(w * D); mc.height = Math.round(h * D);
+        mini = makeGalaxy(Math.min(w * 0.3, h * 0.42)); mini.x = w / 2; mini.y = h / 2; mini.w = w; mini.h = h;
+      }
+      function drawMini(t) {
+        const b = mc.getBoundingClientRect(); if (b.bottom < 0 || b.top > innerHeight) return;
+        mx.setTransform(D, 0, 0, D, 0, 0); mx.clearRect(0, 0, mini.w, mini.h);
+        /* dark patch, so the big cluster behind doesn't mix with it while scrolling */
+        mx.save(); mx.translate(mini.x, mini.y); mx.scale(mini.w / mini.h, 1);
+        const g = mx.createRadialGradient(0, 0, 0, 0, 0, mini.h / 2);
+        g.addColorStop(0, "rgba(5,6,12,.92)"); g.addColorStop(0.6, "rgba(5,6,12,.8)"); g.addColorStop(1, "rgba(5,6,12,0)");
+        mx.fillStyle = g; mx.fillRect(-mini.h / 2, -mini.h / 2, mini.h, mini.h); mx.restore();
+        drawGalaxy(t, mini, mx);
+      }
+      function drawGalaxy(t, G, ctx) {
+        const sec = still ? 0 : t / 1000, inc = 1.12, tilt = -0.42, ci = Math.cos(inc), si = Math.sin(inc);
         const pos = G.gcs.map(g => {
           const u = g.p + g.w * sec, X = Math.cos(u), Y = Math.sin(u) * Math.cos(g.i), z = Math.sin(u) * Math.sin(g.i);
           const x = g.a * (X * Math.cos(g.n) - Y * Math.sin(g.n)), y = g.a * (X * Math.sin(g.n) + Y * Math.cos(g.n)), zz = g.a * z;
@@ -987,7 +1087,8 @@
         if (!bg) return;
         ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.setTransform(D, 0, 0, D, 0, 0);
         if (layer) { const z = layer._z; ctx.save(); ctx.translate(W * (W < 700 ? 0.5 : 0.82), H * 0.36); ctx.rotate(still ? 0 : t / 60000 / TURN_MINUTES * 6.28319); ctx.drawImage(layer, -z / 2, -z / 2, z, z); ctx.restore(); }
-        if (gal) drawGalaxy(t);
+        if (gal) drawGalaxy(t, gal, ctx);
+        if (mini) drawMini(t);
         for (const s of tw) dot(ctx, s.x, s.y, s.r, s.c, still ? 0.7 : 0.45 + 0.4 * Math.sin(t / 1000 * s.s + s.p));
         if (kind === "meteors" && !still) {
           if (!meteor && t > nextMeteor) meteor = { t0: t, x: W * (0.15 + Math.random() * 0.75), y: H * Math.random() * 0.4, d: Math.random() < 0.5 ? 1 : -1, l: 120 + Math.random() * 120 };
@@ -1005,8 +1106,8 @@
       let last = 0;
       function loop(t) { if (t - last > 30) { last = t; frame(t); } raf = requestAnimationFrame(loop); }
       let rw = 0;
-      addEventListener("resize", () => { if (c.clientWidth === rw && Math.abs(c.clientHeight - H) < 140) return; rw = c.clientWidth; build(); buildGalaxy(); frame(last); });
-      rw = c.clientWidth; build(); buildGalaxy();
+      addEventListener("resize", () => { if (c.clientWidth === rw && Math.abs(c.clientHeight - H) < 140) return; rw = c.clientWidth; build(); buildGalaxy(); buildMini(); frame(last); });
+      rw = c.clientWidth; build(); buildGalaxy(); buildMini();
       if (still) frame(0); else raf = requestAnimationFrame(loop);
       return () => cancelAnimationFrame(raf);
     }
