@@ -249,17 +249,19 @@
     .why summary:hover, .why[open] summary { color: var(--text); }
     .why[open] summary { margin-bottom: 14px; }
     .why p { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 10px; text-align: left; text-wrap: pretty; }
-    /* Me: photos, closed until someone clicks */
-    .peek summary { display: inline-block; cursor: pointer; list-style: none; font-size: 15px; color: var(--text); padding: 4px 0; }
-    .peek summary::-webkit-details-marker { display: none; }
-    .peek summary::after { content: "\25BE"; display: inline-block; margin-left: 8px; color: var(--muted); transition: transform .2s; }
-    .peek[open] summary::after { transform: rotate(180deg); }
-    .peek summary:hover { text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); text-underline-offset: 4px; }
-    .peek summary:focus:not(:focus-visible) { outline: none; }
-    .peek summary:focus-visible { outline: 1px solid rgba(255,255,255,.3); outline-offset: 5px; border-radius: 4px; }
-    .peek .shut, .peek[open] .open { display: none; }
-    .peek[open] .shut { display: inline; }
-    .peek[open] summary { margin-bottom: 16px; }
+    /* Me: photo albums, closed until someone clicks */
+    .album { border-bottom: 1px solid var(--line); }
+    .album:first-child { border-top: 1px solid var(--line); }
+    .album summary { display: flex; align-items: center; gap: 10px; padding: 11px 0; cursor: pointer; list-style: none; }
+    .album summary::-webkit-details-marker { display: none; }
+    .album summary .count2 { margin-left: auto; font-size: 14px; color: var(--muted); }
+    .album summary::after { content: "\25BE"; color: var(--muted); transition: transform .2s; }
+    .album[open] summary::after { transform: rotate(180deg); }
+    .album summary .t { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color .2s; }
+    .album summary:hover .t { text-decoration-color: rgba(255,255,255,.4); }
+    .album summary:focus:not(:focus-visible) { outline: none; }
+    .album summary:focus-visible { outline: 1px solid rgba(255,255,255,.3); outline-offset: 3px; border-radius: 4px; }
+    .shots { padding: 8px 0 24px; }
     .shotrow { display: flex; gap: 16px; align-items: flex-start; }
     .shotrow + .shotrow { margin-top: 22px; }
     .shot { flex: .8 1 0; font: inherit; text-align: left; color: var(--muted); background: none; border: 0; padding: 0; cursor: zoom-in; min-width: 0; }
@@ -270,9 +272,9 @@
     .shot span { display: block; margin-top: 10px; font-size: 13px; line-height: 1.45; }
     @media (max-width: 699px) {
       .shotrow { display: contents; }
-      .shots { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 12px; scroll-snap-type: x mandatory; scroll-padding: 0 24px; scrollbar-width: none; }
+      .shots { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 20px; scroll-snap-type: x mandatory; scroll-padding: 0 24px; scrollbar-width: none; }
       .shots::-webkit-scrollbar { display: none; }
-      .shot { --h: min(68vw, 340px); flex: 0 0 calc(var(--h) * .8); scroll-snap-align: start; }
+      .shot { --h: min(61vw, 340px); flex: 0 0 calc(var(--h) * .8); scroll-snap-align: start; }
       .shot.wide { flex: 0 0 calc(var(--h) * 4 / 3); }
     }
     #viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: rgba(3,4,9,.95); color: var(--text); }
@@ -344,10 +346,7 @@
 
     <section id="me">
       <h2>Me</h2>
-      <details class="peek">
-        <summary><span class="open">Show photos</span><span class="shut">Hide photos</span></summary>
-        <div class="shots" id="shots"></div>
-      </details>
+      <div id="albums"></div>
     </section>
 
     <section>
@@ -908,30 +907,36 @@
     });
 
     /* ===== MY PHOTOS =====
-       For each one, public/photos needs name.jpg (small) and name-full.jpg (opens on click).
+       Each album is one dropdown. For each photo, public/photos needs
+       name.jpg (small) and name-full.jpg (opens on click).
        wide: true is for photos taken sideways. newRow: true starts a new row. */
-    const PHOTOS = [
-      {"name": "golden-gate", "caption": "Golden Gate Bridge, San Francisco"},
-      {"name": "houston-shuttle", "caption": "Space Center Houston"},
-      {"name": "chicago-skyline", "caption": "Chicago skyline and Lake Michigan"},
-      {"name": "chicago-fountain", "caption": "Buckingham Fountain, Chicago"},
-
-      {"name": "annapurna-trail", "caption": "On the way, Annapurna Circuit Trek", "wide": true, "newRow": true},
-      {"name": "tilicho-lake", "caption": "Tilicho Lake (4,919 m), Annapurna Circuit Trek", "wide": true},
-      {"name": "thorong-la", "caption": "Thorong La Pass (5,416 m), Annapurna Circuit Trek", "wide": true},
-
-      {"name": "thorong-team", "caption": "The team at Thorong La Pass, Annapurna Circuit Trek", "wide": true, "newRow": true},
-      {"name": "everest-trek", "caption": "Suspension bridge, Everest Base Camp Trek", "wide": true},
-      {"name": "everest-view", "caption": "On the way to Everest Base Camp", "wide": true},
+    const ALBUMS = [
+      { title: "USA", photos: [
+        {"name": "golden-gate", "caption": "Golden Gate Bridge, San Francisco"},
+        {"name": "houston-shuttle", "caption": "Space Center Houston"},
+        {"name": "chicago-skyline", "caption": "Chicago skyline and Lake Michigan"},
+        {"name": "chicago-fountain", "caption": "Buckingham Fountain, Chicago"},
+      ]},
+      { title: "Annapurna Circuit", photos: [
+        {"name": "annapurna-trail", "caption": "On the way", "wide": true},
+        {"name": "tilicho-lake", "caption": "Tilicho Lake (4,919 m)", "wide": true},
+        {"name": "thorong-la", "caption": "Thorong La Pass (5,416 m)", "wide": true, "newRow": true},
+        {"name": "thorong-team", "caption": "The team at Thorong La Pass", "wide": true},
+      ]},
+      { title: "Everest Trek", photos: [
+        {"name": "everest-trek", "caption": "Suspension bridge", "wide": true},
+        {"name": "everest-view", "caption": "On the way to Everest Base Camp", "wide": true},
+      ]},
     ];
     (function () {
-      const box = document.getElementById("shots"), view = document.createElement("dialog"); view.id = "viewer";
-      const big = document.createElement("img"), cap = document.createElement("p"); let at = 0;
-      const btn = (cls, label, text, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.setAttribute("aria-label", label); b.textContent = text; b.addEventListener("click", fn); return b; };
+      const home = document.getElementById("albums"), view = document.createElement("dialog"); view.id = "viewer";
+      const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+      const big = el("img"), cap = el("p"); let at = 0, set = ALBUMS[0];
+      const btn = (cls, label, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b; };
       const show = i => {
-        at = (i + PHOTOS.length) % PHOTOS.length; const f = PHOTOS[at];
-        big.src = "photos/" + f.name + ".jpg"; big.alt = f.caption; cap.textContent = f.caption;
-        const full = new Image(); full.onload = () => { if (PHOTOS[at] === f) big.src = full.src; }; full.src = "photos/" + f.name + "-full.jpg"; /* sharp one swaps in when ready */
+        const n = set.photos.length; at = (i + n) % n; const f = set.photos[at];
+        big.src = "photos/" + f.name + ".jpg"; big.alt = f.caption; cap.textContent = set.title + " \u00b7 " + f.caption;
+        const full = new Image(); full.onload = () => { if (set.photos[at] === f) big.src = full.src; }; full.src = "photos/" + f.name + "-full.jpg"; /* sharp one swaps in when ready */
       };
       view.append(big, cap, btn("x", "Close", "\u00d7", () => view.close()), btn("b", "Previous photo", "\u2039", () => show(at - 1)), btn("f", "Next photo", "\u203a", () => show(at + 1)));
       view.addEventListener("click", e => { if (e.target === view) view.close(); });
@@ -939,14 +944,18 @@
       let sx = null; view.addEventListener("touchstart", e => { sx = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive: true });
       view.addEventListener("touchend", e => { if (sx === null) return; const d = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 50 && !(window.visualViewport && visualViewport.scale > 1.05)) show(at + (d < 0 ? 1 : -1)); }, { passive: true });
       document.body.appendChild(view);
-      PHOTOS.forEach((f, i) => {
-        const b = document.createElement("button"); b.type = "button"; b.className = f.wide ? "shot wide" : "shot";
-        const im = document.createElement("img"), t = document.createElement("span"); im.loading = "lazy"; im.width = f.wide ? 1200 : 900; im.height = f.wide ? 900 : 1125; im.alt = ""; t.textContent = f.caption;
-        im.onerror = () => { b.remove(); if (!box.querySelector(".shot")) document.getElementById("me").hidden = true; };
-        im.src = "photos/" + f.name + ".jpg"; b.append(im, t);
-        b.addEventListener("click", () => { show(i); view.showModal(); });
-        if (!i || f.newRow) { const row = document.createElement("div"); row.className = "shotrow"; box.appendChild(row); }
-        box.lastChild.appendChild(b);
+      ALBUMS.forEach(album => {
+        const d = el("details", "album"), s = el("summary"), box = el("div", "shots"), n = album.photos.length;
+        s.append(el("span", "t", album.title), el("span", "count2", n + (n === 1 ? " photo" : " photos"))); d.append(s, box); home.appendChild(d);
+        album.photos.forEach((f, i) => {
+          const b = el("button", f.wide ? "shot wide" : "shot"); b.type = "button";
+          const im = el("img"); im.loading = "lazy"; im.width = f.wide ? 1200 : 900; im.height = f.wide ? 900 : 1125; im.alt = "";
+          im.onerror = () => b.remove();
+          im.src = "photos/" + f.name + ".jpg"; b.append(im, el("span", "", f.caption));
+          b.addEventListener("click", () => { set = album; show(i); view.showModal(); });
+          if (!i || f.newRow) box.appendChild(el("div", "shotrow"));
+          box.lastChild.appendChild(b);
+        });
       });
     })();
 
