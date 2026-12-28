@@ -601,12 +601,12 @@
     };
     /* PC games. One line per game: title, year it came out on PC, and a cover (a web address, or a file in books-cover) */
     const GAMES = [
-      {"title": "Project IGI", "year": 2000, "cover": "https://cdn.thegamesdb.net/images/original/boxart/front/8406-1.jpg"},
+      {"title": "Project IGI", "year": 2000, "cover": "https://upload.wikimedia.org/wikipedia/en/f/fe/Project_I.G.I._I%27m_Going_In_%28cover%29.jpg"},
       {"title": "Far Cry 4", "year": 2014, "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/298110/library_600x900.jpg"},
       {"title": "Far Cry 5", "year": 2018, "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/552520/library_600x900.jpg"},
-      {"title": "Call of Duty: Modern Warfare Remastered", "year": 2017, "cover": "https://cdn.thegamesdb.net/images/original/boxart/front/41106-1.jpg"},
+      {"title": "Call of Duty: Modern Warfare Remastered", "year": 2017, "cover": "https://upload.wikimedia.org/wikipedia/en/d/d4/Call_of_Duty_-_Modern_Warfare_Remastered.jpeg"},
       {"title": "Red Dead Redemption 2", "year": 2019, "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/library_600x900.jpg"},
-      {"title": "Spider-Man 2", "year": 2004, "cover": "https://cdn.thegamesdb.net/images/original/boxart/front/63113-1.jpg"},
+      {"title": "Spider-Man 2", "year": 2004, "cover": "https://upload.wikimedia.org/wikipedia/en/9/94/Spider-Man_2_Game_Cover.jpg"},
     ];
     /* "Site last updated on": the day of the last upload to GitHub. If GitHub can't be reached, the date written in the page stays */
     fetch("https://api.github.com/repos/ankitthapa710/ankitthapa-site/commits?per_page=1").then(r => r.ok ? r.json() : []).then(c => {
@@ -1249,7 +1249,13 @@
   /* Research: two white dwarfs and their gravitational waves, drawn by code */
   (function(){
   const box=document.getElementById('gwbox'),c=document.getElementById('gw'),play=document.getElementById('gwPlay'),snd=document.getElementById('gwSound'),sp=document.getElementById('gwSpeed');
-  const gl=c.getContext('webgl',{antialias:true,alpha:false});
+  /* it is only switched on when you scroll near it, so it can never hold up the rest of the page */
+  let started=false;const begin=function(){if(started)return;started=true;setTimeout(start,60);};
+  if('IntersectionObserver' in window){const w=new IntersectionObserver(function(e){if(e.some(function(x){return x.isIntersecting;})){w.disconnect();begin();}},{rootMargin:'150px'});
+    const arm=function(){setTimeout(function(){w.observe(c);},400);};if(document.readyState==='complete')arm();else addEventListener('load',arm);}
+  else addEventListener('load',begin);
+  function start(){
+  const gl=c.getContext('webgl',{antialias:false,alpha:false,failIfMajorPerformanceCaveat:true});   /* no graphics card = just the text */
   if(!gl){box.hidden=true;return;}   /* very old browsers just see the text */
   const com=`precision highp float;
 uniform vec2 S;uniform float P,K,T;
@@ -1295,24 +1301,25 @@ void main(){vec2 a=vec2(cos(P),sin(P))*.45;vec4 c=vec4(0.);
   if(z<.16)c.rgb+=mix(vec3(1.,.86,.68),vec3(.74,.84,1.),y)*(.12+.6*y*y*y)*exp(-pow(length(e-(g+.2+.6*vec2(y,fract(z*41.)))*14.)/.62,2.));
   vec3 b1=vec3(.03,.15,.62),b2=vec3(.22,.54,1.),b3=vec3(.84,.96,1.);
   vec3 w1=vec3(.52,.52,.58),w2=vec3(.82,.82,.85),w3=vec3(1.);
-  if(a.y>0.){c=star(c,a,.132,b1,b2,b3,2.);c=star(c,-a,.152,w1,w2,w3,7.);}
-  else{c=star(c,-a,.152,w1,w2,w3,7.);c=star(c,a,.132,b1,b2,b3,2.);}
+  float f=step(0.,a.y),n=1.-f;vec2 q=a*(2.*f-1.);   /* the star further away is drawn first */
+  c=star(c,q,mix(.152,.132,f),mix(w1,b1,f),mix(w2,b2,f),mix(w3,b3,f),mix(7.,2.,f));
+  c=star(c,-q,mix(.152,.132,n),mix(w1,b1,n),mix(w2,b2,n),mix(w3,b3,n),mix(7.,2.,n));
   gl_FragColor=c;}`;
-  function prog(v,f){const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(x){const o=gl.createShader(x[0]);gl.shaderSource(o,x[1]);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));gl.attachShader(p,o);});
-    gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);const u={};['S','P','K','T'].forEach(function(n){u[n]=gl.getUniformLocation(p,n);});return {p:p,u:u};}
+  function prog(v,f){const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(x){const o=gl.createShader(x[0]);gl.shaderSource(o,x[1]);gl.compileShader(o);gl.attachShader(p,o);});
+    gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);return {p:p,u:{}};}
   function buf(a){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.STATIC_DRAW);return b;}
   const dots=prog(dv,df),stars=prog(sv,sf),pts=[],N=68,E=3.6;
   for(let j=N;j>=-N;j--)for(let i=-N;i<=N;i++){const x=i/N*E,z=j/N*E;if(x*x+z*z<E*E)pts.push(x,z);}
   const bd=buf(pts),bq=buf([-1,-1,3,-1,-1,3]),nd=pts.length/2;
   gl.enableVertexAttribArray(0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.020,.026,.055,1);
-  let ph=0.35,last=0,kk=1,seen=false,going=false,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let ph=0.35,last=0,kk=1,seen=false,going=false,live=false,run=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   function pass(o,b,mode,n){gl.useProgram(o.p);gl.uniform2f(o.u.S,c.width,c.height);gl.uniform1f(o.u.P,ph%6.2831853);gl.uniform1f(o.u.K,kk);gl.uniform1f(o.u.T,ph%900);
     gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(mode,0,n);}
   function draw(){gl.clear(gl.COLOR_BUFFER_BIT);pass(dots,bd,gl.POINTS,nd);pass(stars,bq,gl.TRIANGLES,3);}
-  function size(){kk=Math.min(devicePixelRatio||1,2);c.width=(c.clientWidth||800)*kk;c.height=(c.clientHeight||400)*kk;gl.viewport(0,0,c.width,c.height);draw();}
+  function size(){kk=Math.min(devicePixelRatio||1,1.5);c.width=(c.clientWidth||800)*kk;c.height=(c.clientHeight||400)*kk;gl.viewport(0,0,c.width,c.height);draw();}
   /* it only moves while it is on the screen, so it doesn't slow the page down */
   function tick(t){if(!run||!seen||document.hidden||dead){going=false;return;}ph+=Math.min(0.05,(t-last)/1000||0)*(+sp.value)*0.3;last=t;draw();requestAnimationFrame(tick);}
-  function go(){if(going)return;going=true;last=performance.now();requestAnimationFrame(tick);}
+  function go(){if(going||!live)return;going=true;last=performance.now();requestAnimationFrame(tick);}
   let dead=false;c.addEventListener('webglcontextlost',function(){dead=true;box.hidden=true;});
   play.textContent=run?'Pause':'Play';
   play.onclick=function(){run=!run;play.textContent=run?'Pause':'Play';go();};
@@ -1322,7 +1329,15 @@ void main(){vec2 a=vec2(cos(P),sin(P))*.45;vec4 c=vec4(0.);
   snd.onclick=function(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume();if(osc)return;
     const o=osc=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.frequency.value=300;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(0.12,t+0.5);v.gain.setValueAtTime(0.12,t+3);v.gain.linearRampToValueAtTime(0,t+4);
     o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+4.05);o.onended=function(){osc=null;};};
-  addEventListener('resize',size);size();go();
+  /* the graphics card prepares the drawing in the background; we wait for it instead of freezing the page */
+  const par=gl.getExtension('KHR_parallel_shader_compile');
+  (function ready(){
+    if(par&&!(gl.getProgramParameter(dots.p,par.COMPLETION_STATUS_KHR)&&gl.getProgramParameter(stars.p,par.COMPLETION_STATUS_KHR)))return setTimeout(ready,50);
+    if(!gl.getProgramParameter(dots.p,gl.LINK_STATUS)||!gl.getProgramParameter(stars.p,gl.LINK_STATUS)){box.hidden=true;return;}
+    [dots,stars].forEach(function(o){['S','P','K','T'].forEach(function(n){o.u[n]=gl.getUniformLocation(o.p,n);});});
+    live=true;addEventListener('resize',size);size();go();
+  })();
+  }
   })();
   </script>
 </body>
