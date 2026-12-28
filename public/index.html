@@ -654,7 +654,7 @@
       document.getElementById("updated").textContent = p.month + " " + p.day + " " + p.year;
     }).catch(() => {});
     const GENRES = ["Fiction", "Memoir", "Religion", "Science", "History and society", "Philosophy", "Psychology", "Growth and money", "Nepali"];
-    const TABS = [["reading", "Reading"], ["read", "Books I've read"], ["want", "Want to read"]];
+    const TABS = [["reading", "Currently reading"], ["read", "Books I've read"], ["want", "Want to read"]];
 
     const cacheGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
     const cacheSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -873,7 +873,7 @@
     books.show("read");
 
     const games = tabGroup("gametabs", "gamepanels");
-    games.add("played", "My games", buildSlider(GAMES.map(g => ({ title: g.title, author: String(g.year), cover: g.cover, game: true }))), GAMES.length);
+    games.add("played", "Favorites", buildSlider(GAMES.map(g => ({ title: g.title, author: String(g.year), cover: g.cover, game: true }))), GAMES.length);
     games.add("suggest", "Suggest me a game", suggestBox("game"));
     games.show("played");
 
