@@ -59,8 +59,9 @@ export class SuggestBox extends DurableObject {
     if (!this.allow("s" + who, 5)) return "limit";
     if (this.sql.exec("SELECT COUNT(*) AS n FROM books WHERE ok = 0").one().n >= 300) return "limit";
     const same = this.sql.exec("SELECT id FROM books WHERE lower(title) = lower(?) LIMIT 1", b.title).toArray();
-    if (!same.length) this.sql.exec("INSERT INTO books (title, author, name, at) VALUES (?, ?, ?, ?)", b.title, b.author, b.by, Date.now());
-    return "ok";
+    if (same.length) return "ok";
+    this.sql.exec("INSERT INTO books (title, author, name, at) VALUES (?, ?, ?, ?)", b.title, b.author, b.by, Date.now());
+    return this.allow("mail", 40) ? "new" : "ok";   // at most 40 emails a day
   }
   approved() { return this.sql.exec("SELECT title, author, name AS by FROM books WHERE ok = 1 ORDER BY id DESC LIMIT 60").toArray(); }
   all() { return this.sql.exec("SELECT id, title, author, name AS by, at, ok FROM books ORDER BY ok, id DESC").toArray(); }
@@ -71,11 +72,24 @@ export class SuggestBox extends DurableObject {
   }
 }
 
+/* email you when a new suggestion arrives */
+async function tellMe(env, b, url) {
+  if (!env.EMAIL) return;
+  try {
+    await env.EMAIL.send({
+      to: "ankitthapa10.at@gmail.com",
+      from: { email: "books@ankitthapa.com", name: "Your website" },
+      subject: "New book suggestion: " + b.title,
+      text: "Someone suggested a book on your website.\n\nBook: " + b.title + "\nAuthor: " + (b.author || "not given") + "\nFrom: " + (b.by || "no name") + "\n\nApprove or delete it: " + url.origin + "/suggestions"
+    });
+  } catch (e) { console.log("email not sent:", e && (e.code || e.message)); }   // the suggestion is saved either way
+}
+
 const box = env => env.BOX.get(env.BOX.idFromName("main"));
 const visitor = request => request.headers.get("cf-connecting-ip") || "local";
 const sameSite = (request, url) => request.headers.get("origin") === url.origin;
 
-async function suggest(request, env, url) {
+async function suggest(request, env, url, ctx) {
   if (request.method === "GET") return json(await box(env).approved());
   if (request.method !== "POST" || !sameSite(request, url)) return json({ error: "not allowed" }, 403);
   const raw = await request.text();
@@ -85,7 +99,9 @@ async function suggest(request, env, url) {
   if (b.website) return json({ ok: true });              // filled only by spam bots
   const book = { title: clean(b.title, 120), author: clean(b.author, 80), by: clean(b.by, 40) };
   if (!book.title) return json({ error: "title needed" }, 400);
-  return await box(env).add(visitor(request), book) === "ok" ? json({ ok: true }) : json({ error: "limit" }, 429);
+  const done = await box(env).add(visitor(request), book);
+  if (done === "new") ctx.waitUntil(tellMe(env, book, url));
+  return done === "limit" ? json({ error: "limit" }, 429) : json({ ok: true });
 }
 
 async function signedIn(request, env) {
@@ -138,11 +154,11 @@ draw();
 </script></body></html>`;
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/notes") return notes();
     if (url.pathname === "/api/img") return picture(url.searchParams.get("src"));
-    if (url.pathname === "/api/suggest") return suggest(request, env, url);
+    if (url.pathname === "/api/suggest") return suggest(request, env, url, ctx);
     if (url.pathname === "/suggestions") return admin(request, env, url);
     return env.ASSETS.fetch(request);
   }
