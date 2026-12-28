@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#070913">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&family=Gochi+Hand&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #070913;
@@ -160,6 +160,25 @@
     #skynote.on { opacity: 1; transform: none; }
     #skynote b { display: block; font-weight: 600; font-size: 14px; color: var(--text); margin-bottom: 3px; }
     @media (prefers-reduced-motion: reduce) { #skynote { transition: none; } }
+    #hole { text-align: center; overflow-x: clip; }
+    #hole .pull { margin: 0; font: 400 32px/1.1 "Gochi Hand", cursive; color: #e6c37e; }
+    #hole .pull + p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: #b7b3c4; text-wrap: balance; }
+    #bh { position: relative; display: block; width: min(100%, 480px); aspect-ratio: 480 / 484; margin: 6px auto 0; padding: 0; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    #bh canvas, #bh svg { position: absolute; left: 0; top: 0; width: 100%; opacity: 0; transition: opacity 1s; }
+    #bh.on canvas, #bh.on svg { opacity: 1; }
+    #bh .horn { aspect-ratio: 480 / 600; pointer-events: none; }
+    #bh .disk { aspect-ratio: 456 / 264; }
+    #bh svg { overflow: visible; font-family: "Gochi Hand", cursive; }
+    #bh span { position: absolute; left: 0; right: 0; top: 21.9%; transform: translateY(-50%); font: 400 clamp(19px, 5.4vw, 30px)/1 "Gochi Hand", cursive; color: #f4ebd9; }
+    #bh:focus-visible { outline: 2px solid #e6c37e; outline-offset: 4px; border-radius: 12px; }
+    #hole .fine { max-width: 620px; margin: 56px auto 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); text-wrap: pretty; }
+    #hole .fine b { display: block; margin-bottom: 4px; font-weight: 500; color: #c9c5d6; }
+    #bhsay { position: relative; max-width: 560px; min-height: 128px; margin: 14px auto 0; }
+    #bhsay p { margin: 0; font-family: "Newsreader", Georgia, serif; font-size: 22px; line-height: 1.45; color: #f4ebd9; text-wrap: balance; }
+    #bhsay p span { display: inline-block; }
+    #bhsay small { display: block; margin-top: 8px; font-size: 14px; color: #e6c37e; }
+    @media (max-width: 700px) { #bhsay { min-height: 160px; } }
+    @media (prefers-reduced-motion: reduce) { #bh canvas, #bh svg { transition: none; } }
 
     /* Research: two white dwarfs and their gravitational waves */
     #gwbox { margin-top: 4px; }
@@ -397,6 +416,25 @@
       <p>I made this website so I can be held accountable for my laziness. People might be checking it without me knowing, or at least I'd like to think so, and that makes me want to keep maintaining it, updating it and learning.</p>
       <p>I also made it just out of curiosity. I am not a computer science student, so I wanted to know how websites, GitHub, Cloudflare hosting and the internet work. So I created this, paying $12 per year, to test it all out.</p>
     </details>
+
+    <section id="hole">
+      <p class="pull">Click it.</p>
+      <p>A random quote, fact or thought falls into the black hole and comes out the other side. (Some of my favorites.)</p>
+      <button type="button" id="bh" aria-label="Click the black hole and a quote or fact comes out of the white hole">
+        <canvas class="horn" width="960" height="1200"></canvas><canvas class="disk" width="456" height="264"></canvas>
+        <svg viewBox="0 0 480 484" aria-hidden="true">
+          <defs><marker id="tip" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="context-stroke" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+          <g fill="none" stroke-linecap="round">
+            <path d="M106 219C142 224 176 212 203 184" stroke="#070913" stroke-width="7"/>
+            <g stroke-width="1.7"><path d="M106 219C142 224 176 212 203 184" stroke="#f4ebd9" marker-end="url(#tip)"/><path d="M412 336C421 311 413 288 393 268" stroke="#c0a2ea" marker-end="url(#tip)"/><path d="M54 318C60 340 82 354 116 356" stroke="#9dbcff" marker-end="url(#tip)"/></g>
+          </g>
+          <g font-size="22"><text x="8" y="225" fill="#f4ebd9">black hole</text><text x="10" y="308" fill="#a9c4ff">white hole</text><g text-anchor="middle" fill="#c9b0f0"><text x="406" y="359">Einstein-Rosen</text><text x="406" y="380">bridge</text><text x="406" y="400" font-size="18.5">(a wormhole)</text></g></g>
+        </svg>
+        <span aria-hidden="true">hmm…</span>
+      </button>
+      <div id="bhsay" aria-live="polite" aria-atomic="true"></div>
+      <p class="fine"><b>A small note</b>The book and game covers were found online and belong to their publishers. The photos of me are my own. The star cluster, the white dwarfs and the black hole are drawn by code. A website needs HTML, and I only know Python, so I made this one with the help of Claude, an AI. The ideas, opinions and choices here are mine, and I used AI to fix my grammar and to help me write some of the notes.</p>
+    </section>
   </main>
 
   <script>
@@ -831,7 +869,7 @@
 
     const books = tabGroup("tabs", "panels");
     TABS.forEach(([key, label]) => books.add(key, label, key === "reading" ? buildSlider(LIBRARY[key]) : buildShelf(LIBRARY[key]), LIBRARY[key].length));
-    books.add("suggest", "Suggest a book", suggestBox("book"));
+    books.add("suggest", "Suggest me a book", suggestBox("book"));
     books.show("read");
 
     const games = tabGroup("gametabs", "gamepanels");
@@ -997,7 +1035,7 @@
     const ALBUMS = [
       { title: "USA", photos: [
         {"name": "golden-gate", "caption": "Golden Gate Bridge, San Francisco"},
-        {"name": "houston-shuttle", "caption": "Space Center Houston"},
+        {"name": "houston-shuttle", "caption": "Space shuttle Independence on NASA's 747, Space Center Houston", "note": "The shuttle is a full-size replica. The plane under it is real, and it once carried the space shuttle Discovery."},
         {"name": "chicago-skyline", "caption": "Chicago skyline and Lake Michigan"},
         {"name": "chicago-fountain", "caption": "Buckingham Fountain, Chicago"},
       ]},
@@ -1019,7 +1057,7 @@
       const btn = (cls, label, text, fn) => { const b = el("button", cls, text); b.type = "button"; b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b; };
       const show = i => {
         const n = set.photos.length; at = (i + n) % n; const f = set.photos[at];
-        big.src = "photos/" + f.name + ".jpg"; big.alt = f.caption; cap.textContent = set.title + " \u00b7 " + f.caption;
+        big.src = "photos/" + f.name + ".jpg"; big.alt = f.caption; cap.textContent = set.title + " \u00b7 " + f.caption + (f.note ? ". " + f.note : "");
         const full = new Image(); full.onload = () => { if (set.photos[at] === f) big.src = full.src; }; full.src = "photos/" + f.name + "-full.jpg"; /* sharp one swaps in when ready */
       };
       view.append(big, cap, btn("x", "Close", "\u00d7", () => view.close()), btn("b", "Previous photo", "\u2039", () => show(at - 1)), btn("f", "Next photo", "\u203a", () => show(at + 1)));
@@ -1301,6 +1339,164 @@
   snd.onclick=function(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=ac||new A();ac.resume();if(osc)return;
     const o=osc=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.frequency.value=300;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(0.12,t+0.5);v.gain.setValueAtTime(0.12,t+3);v.gain.linearRampToValueAtTime(0,t+4);
     o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+4.05);o.onended=function(){osc=null;};};
+  })();
+  </script>
+  <script>
+  /* ===== THE BLACK HOLE =====
+     Every click shows the next line of the Google Doc "One Line a Day (for my website)".
+     The lines below are only a backup, used when the Doc cannot be reached.
+     MIX = false: first line to last line, then again. MIX = true: mixed order, no repeats until all were shown. */
+  (function(){
+  const MIX = true;
+  let lines = [
+    "Somewhere in the world, there is a tree that sprouted the same day you were born and has been growing along with you. - Unknown",
+    "Not wanting something is as good as having it. - Naval Ravikant",
+    "God died during the Big Bang explosion. - Unknown",
+    "It is impossible to learn what you think you already know. - Epictetus",
+    "People have beautiful things to say about you, but you must die first. - Unknown",
+    "My dad is my father. - Justin Gaethje",
+    "If there were gods, how could I bear not to be one? - Friedrich Nietzsche",
+    "My childhood home doesn't exist the way I remember it anymore, but I still see it in my dreams. - Unknown",
+    "The feeling of being in love is greater than the feeling of being loved. - Unknown",
+    "Morality is the luxury people enjoy until life becomes unbearable. - Unknown",
+    "But if these years have taught me anything it is this: you can never run away. Not ever. The only way out is in. - Junot Díaz",
+    "If a man does his best, what else is there? - General George S. Patton",
+    "In war, truth is the first casualty. - Unknown",
+    "Everyone loves a free-spirited person until they realize they cannot change that person. - Unknown",
+    "You don't have morals. You are weak and untested. You have never stolen, but were you ever starving? You have never cheated, but could you? - Unknown",
+    "The best thing about being dead is that you don't know about it. It's like being stupid, it's only painful for others. - Ricky Gervais",
+    "The clear front of your eye, the cornea, has no blood vessels. It gets most of its oxygen straight from the air.",
+    "Women are born with all the eggs they will ever have, about 1 to 2 million. Only about 400 are ever released."
+  ];
+  const btn=document.getElementById('bh'),cv=btn.querySelector('.disk'),say=document.getElementById('bhsay'),g=cv.getContext('2d');
+  const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let bag=[],boost=0,used=0;
+  function next(){
+    if(MIX){if(!bag.length){bag=lines.map((_,k)=>k);for(let k=bag.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[bag[k],bag[j]]=[bag[j],bag[k]];}if(bag.length>1&&bag[bag.length-1]===next.last)bag.unshift(bag.pop());}next.last=bag.pop();return lines[next.last];}
+    let k=0;try{k=+localStorage.getItem('line')||0;}catch(e){k=next.k||0;}   /* a returning visitor goes on where they stopped */
+    if(k>=lines.length)k=0;next.k=k+1;try{localStorage.setItem('line',k+1);}catch(e){}
+    return lines[k];
+  }
+  btn.onclick=function(){
+    const t=next(),m=/^(.*\S)\s+[-\u2013\u2014]\s+(\S.{0,60})$/.exec(t),l=m||[0,t];
+    const p=document.createElement('p'),by=document.createElement('small'),ws=l[1].split(' ');by.textContent=l[2]||'';
+    ws.forEach(function(x,k){const e=document.createElement('span');e.textContent=x;p.append(e,k<ws.length-1?' ':'');});
+    say.replaceChildren(p,by);used=performance.now();scare();
+    if(calm||!p.animate)return;
+    /* the bulge runs through the bridge, then the words fly out of the horn one by one */
+    boost=4;horn.blow();setTimeout(horn.blow,130);go();
+    const box=btn.getBoundingClientRect(),mx=box.left+box.width*.52,my=box.top+box.height*.73,gap=Math.min(75,1100/ws.length);
+    [...p.children].map(e=>[e,e.getBoundingClientRect()]).forEach(function(o,k){const q=o[1],dx=mx-q.left-q.width/2,dy=my-q.top-q.height/2,turn=(Math.random()-.5)*150;
+      o[0].animate([{opacity:0,transform:'translate('+dx+'px,'+dy+'px) scale(.08) rotate('+turn+'deg)'},{opacity:1,offset:.25},{opacity:1,transform:'translate('+-dx*.05+'px,'+(12+Math.random()*10)+'px) scale(1.18) rotate('+-turn*.07+'deg)',offset:.72},{opacity:1,transform:'none'}],{duration:900,delay:540+k*gap,easing:'cubic-bezier(.25,.7,.35,1)',fill:'backwards'});});
+    by.animate([{opacity:0},{opacity:1}],{duration:500,delay:900+ws.length*gap,fill:'backwards'});
+  };
+
+  /* The sound: one second of something being swallowed. Made by code, no audio file. */
+  function kit(ac,to,t,env,gain){
+  const out=ac.createGain(),cut=ac.createDynamicsCompressor(),all=ac.createGain();
+  out.gain.value=gain;cut.threshold.value=-16;cut.ratio.value=8;cut.attack.value=.003;cut.release.value=.1;all.connect(cut);cut.connect(out);out.connect(to);
+  const ramp=(p,pts)=>{pts.forEach((q,i)=>i?p.exponentialRampToValueAtTime(Math.max(.0001,q[1]),t+q[0]):p.setValueAtTime(Math.max(.0001,q[1]),t+q[0]));};ramp(all.gain,env);
+  const amp=(v,d)=>{const n=ac.createGain();typeof v=="number"?n.gain.value=v:ramp(n.gain,v);n.connect(d);return n;};
+  const osc=(type,f,v,d)=>{const n=ac.createOscillator();n.type=type;typeof f=="number"?n.frequency.value=f:ramp(n.frequency,f);n.connect(amp(v,d));n.start(t);n.stop(t+1.02);return n;};
+  const fil=(type,f,q,d)=>{const n=ac.createBiquadFilter();n.type=type;n.Q.value=q;typeof f=="number"?n.frequency.value=f:ramp(n.frequency,f);n.connect(d);return n;};
+  const dirt=(k,d)=>{const n=ac.createWaveShaper(),c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;c[i]=Math.tanh(k*x+.6*Math.sin(9*x));}n.curve=c;n.connect(d);return n;};
+  const shake=(f,deep,d)=>{const g=ac.createGain();g.gain.value=1-deep/2;osc("sawtooth",f,deep/2,g.gain);g.connect(d);return g;};
+  return{all,amp,osc,fil,dirt,shake};}
+  function roar(ac,to,t){const k=kit(ac,to,t,[[0,.5],[.1,1],[.88,1],[1,.002]],.66);
+  const wet=k.fil("lowpass",[[0,2600],[1,900]],3,k.all);
+  [0,.07,.13,.2,.25,.33,.38,.46,.52,.57,.64,.7,.75,.83].forEach((a,i)=>{const f=[520,300,700,260,430,240,620,210,380,190,460,170,300,150][i];
+  const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t+a);o.frequency.exponentialRampToValueAtTime(f*(i%3?.35:2.1),t+a+.075);g.gain.setValueAtTime(.0001,t+a);g.gain.exponentialRampToValueAtTime(.8,t+a+.012);g.gain.exponentialRampToValueAtTime(.0001,t+a+.1);o.connect(g);g.connect(wet);o.start(t+a);o.stop(t+a+.12);});
+  [.05,.18,.22,.31,.42,.45,.55,.6,.68,.79].forEach((a,i)=>{const n=ac.createBufferSource(),bf=ac.createBuffer(1,2200,ac.sampleRate),d=bf.getChannelData(0);for(let j=0;j<2200;j++)d[j]=(Math.random()*2-1)*Math.exp(-j/(180+i%3*160))*(Math.random()>.55?1:.1);n.buffer=bf;n.connect(k.amp(1.1,k.fil("bandpass",[900,1700,650,2400][i%4],1.6,k.all)));n.start(t+a);});
+  const th=k.shake([[0,17],[1,9]],1,k.dirt(4,k.amp([[0,.05],[.45,.4],[1,.3]],k.fil("lowpass",420,5,k.all))));k.osc("sawtooth",[[0,95],[.5,72],[1,44]],.7,th);return k.all.gain;}
+  let ac=null,prev=null;
+  function scare(){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=ac||new A();ac.resume();const t=ac.currentTime;
+    if(prev){prev.cancelScheduledValues(t);prev.setTargetAtTime(0,t,.02);}prev=roar(ac,ac.destination,t+.02);}catch(e){}}
+
+  /* The bridge: a horn that starts behind the black hole and opens toward you. The bulge and the sparks belong to a click. */
+  const horn=(function(){
+    const tc=btn.querySelector('.horn'),h=tc.getContext("2d"),MX=226,MY=372,TX=-.43,TY=.52,NS=230,PT=[],GR=[];
+    let pulses=[],sparks=[],flow=0;
+    const lerp=(p,q,k)=>p+(q-p)*k,cols=[[236,160,88],[150,112,196],[96,142,246]];
+    const tone=(s,b)=>{const k=s<.5?s*2:s*2-1,p=cols[s<.5?0:1],q=cols[s<.5?1:2];return [0,1,2].map(i=>Math.min(255,lerp(p[i],q[i],k)*b+Math.max(0,b-.95)*170)|0).join(",");};
+    const mix=(s,a)=>"rgba("+tone(s,1)+","+a+")";
+    const K=[[246,132,-120],[400,120,-190],[455,262,-215],[MX+84,MY-101,-145],[MX,MY,0]];
+    function bez(t){let p=K.map(v=>v.slice());for(let n=4;n>0;n--)for(let i=0;i<n;i++)for(let c=0;c<3;c++)p[i][c]=lerp(p[i][c],p[i+1][c],t);return p[0];}
+    for(let i=0;i<=NS;i++){const s=i/NS,p=bez(s),q=bez(Math.min(1,s+.002)),o=bez(Math.max(0,s-.002)),d=[0,1,2].map(c=>q[c]-o[c]),m=Math.hypot(...d);PT.push({s,x:p[0],y:p[1],z:Math.abs(d[2]/m),a:Math.atan2(d[1],d[0])+Math.PI/2});
+    const g2=h.createLinearGradient(-1,0,1,0);[[0,.2],[.1,.32],[.26,.7],[.36,1.1],[.46,.78],[.62,.46],[.78,.3],[.9,.4],[1,.16]].forEach(e=>g2.addColorStop(1-e[0],"rgb("+tone(s,e[1])+")"));GR.push(g2);}
+    function rad(s){let r=15+5*s+50*Math.pow(s,5)+38*Math.pow(s,16);for(const p of pulses)r*=1+.6*Math.exp(-Math.pow((s-p)/.06,2))*(1-.86*s);return r;}
+    function lit(s){let v=0;for(const p of pulses)v+=Math.exp(-Math.pow((s-p)/.09,2));return Math.min(1,v);}
+    function disc(e,r){h.setTransform(2,0,0,2,0,0);h.translate(e.x,e.y);h.rotate(e.a);h.scale(r,r*Math.max(.14,e.z));h.beginPath();h.arc(0,0,1,0,6.2832);}
+    function tube(){
+    h.setTransform(2,0,0,2,0,0);h.clearRect(0,0,480,600);
+    for(let i=0;i<=NS;i++){const e=PT[i],r=rad(e.s),l=lit(e.s);disc(e,r);h.fillStyle=GR[i];h.fill();
+    const w=Math.sin(e.s*40-flow*5)*.5+.5,v=.14*w*w*w+l*.5;if(v>.02){h.globalAlpha=Math.min(.75,v);h.fillStyle=mix(e.s,1);h.fill();h.globalAlpha=1;}}
+    const E=PT[NS],R=rad(1),flash=lit(.97);
+    h.save();disc(E,R);h.clip();
+    const ring=f=>{const r=R*(.13+.87*Math.pow(1-f,1.7)),d=58*Math.pow(f,.8);h.setTransform(2,0,0,2,0,0);h.translate(E.x-TX*d,E.y-TY*d);h.rotate(E.a);h.scale(1,E.z);return r;};
+    for(let k=0;k<=60;k++){const f=k/60,r=ring(f),b=.12+.8*Math.pow(1-f,1.6)+flash*.4*(1-f*.6),m=h.createLinearGradient(-r,0,r,0);
+    m.addColorStop(0,"rgb("+tone(1-f*.5,b*.95)+")");m.addColorStop(.35,"rgb("+tone(1-f*.5,b*.42)+")");m.addColorStop(.7,"rgb("+tone(1-f*.5,b*.6)+")");m.addColorStop(1,"rgb("+tone(1-f*.5,b*1.02)+")");
+    h.beginPath();h.arc(0,0,r,0,6.2832);h.fillStyle=m;h.fill();}
+    for(let j=0;j<14;j++){h.beginPath();for(let i=0;i<=26;i++){const f=i/26,r=ring(f),th=j*.4488+flow*.7+f*1.9;h.lineTo(r*Math.cos(th),r*Math.sin(th));}h.setTransform(2,0,0,2,0,0);h.strokeStyle="rgba(228,236,255,.17)";h.lineWidth=.9;h.stroke();}
+    for(let k=0;k<6;k++){const f=1-((k+flow*1.1)%6)/6,r=ring(f);h.beginPath();h.arc(0,0,r,0,6.2832);h.strokeStyle="rgba(200,218,255,"+(.3*Math.sin(f*3.1416)+flash*.3)+")";h.lineWidth=1.3;h.stroke();}
+    {const r=ring(1)*(1.9+flash*1.6),m=h.createRadialGradient(0,0,0,0,0,r);m.addColorStop(0,"rgba(255,232,190,.95)");m.addColorStop(.35,"rgba(255,180,96,.6)");m.addColorStop(1,"rgba(255,150,70,0)");h.beginPath();h.arc(0,0,r,0,6.2832);h.fillStyle=m;h.fill();}
+    h.restore();
+    disc(E,R);h.setTransform(2,0,0,2,0,0);h.strokeStyle="#d3e1ff";h.lineWidth=3;h.stroke();
+    for(const p of sparks){h.fillStyle=mix(p.c,Math.max(0,p.l));h.beginPath();h.arc(p.x,p.y,p.r,0,6.283);h.fill();}
+    }
+    function step(dt){flow+=dt*(1+boost*1.6);
+    for(let i=0;i<pulses.length;i++){const b=pulses[i];pulses[i]+=dt*1.75;if(b<.96&&pulses[i]>=.96)for(let k=0;k<46;k++){const a=Math.random()*6.283,v=70+Math.random()*190;sparks.push({x:MX+Math.cos(a)*30+12,y:MY+Math.sin(a)*24-14,vx:Math.cos(a)*v-50,vy:Math.sin(a)*v+70,r:.7+Math.random()*1.7,l:.95,c:Math.random()});}}
+    pulses=pulses.filter(p=>p<1.25);
+    for(const p of sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*.9;p.l-=dt*1.05;}sparks=sparks.filter(p=>p.l>0);}
+    return {draw:tube,step:step,blow:function(){pulses.push(0);},busy:function(){return pulses.length||sparks.length;}};
+  })();
+
+  /* The picture: light bent around a black hole that doesn't spin. For every dot of the picture a ray of light
+     is followed back to the place on the glowing disk that it came from. This is done once, a little at a time. */
+  const W=cv.width,H=cv.height,CY=H*.482,S=20.5/(W/2),inc=81*Math.PI/180,ci=Math.cos(inc),si=Math.sin(inc),RI=5.6,RO=18.5;
+  const im=g.createImageData(W,H),D=im.data,hp=[],hr=[],ha=[],hb=[],hole=new Uint8Array(W*H),TR=128,TA=512,PER=5;
+  let P,B,TI,AA,OM,tx,acc,row=0,ready=false,seen=false,going=false,busy=false,time=3,last=0;
+  function trace(py){for(let px=0;px<W;px++){
+    const u=(px+.5-W/2)*S,v=(CY-py-.5)*S;let x=u,y=-60*si+v*ci,z=60*ci+v*si,cr=0,vx=0,vy=si,vz=-ci;
+    const hx=y*vz-z*vy,hy=z*vx-x*vz,hz=x*vy-y*vx,h2=hx*hx+hy*hy+hz*hz;if(h2>520)continue;
+    for(let n=0;n<420;n++){const r2=x*x+y*y+z*z,r=Math.sqrt(r2);if(r<2.02){hole[py*W+px]=255;break;}if(r>64)break;
+      const dt=Math.min(1.6,.045*r+(r>25?.6:0)),k=-3*h2/(r2*r2*r),ox=x,oy=y,oz=z;vx+=k*x*dt;vy+=k*y*dt;vz+=k*z*dt;x+=vx*dt;y+=vy*dt;z+=vz*dt;
+      if(oz*z<0&&cr++<2){const f=oz/(oz-z),cx=ox+(x-ox)*f,cy=oy+(y-oy)*f,q=Math.hypot(cx,cy);
+        if(q>RI&&q<RO){const dop=Math.sqrt(1-3/q)/(1+u*si*Math.pow(q,-1.5)),a=Math.min(1,(q-RI)/.7),b=Math.min(1,(RO-q)/8);
+          hp.push(py*W+px);hr.push(q);ha.push(Math.atan2(cy,cx));hb.push(Math.pow(6/q,1.25)*Math.pow(dop,2.2)*a*b*b*1.5);}}}}}
+  function finish(){
+    tx=new Float32Array(TR*TA);
+    [[10,5,.35],[24,9,.3],[50,16,.22],[90,30,.13]].forEach(function(o){const nr=o[0],na=o[1],gd=new Float32Array((nr+1)*na).map(Math.random);
+      for(let r=0;r<TR;r++)for(let q=0;q<TA;q++){const fr=r/TR*nr,fa=q/TA*na,r0=fr|0,a0=fa|0,sr=fr-r0,sa=fa-a0,t=sa*sa*(3-2*sa),a1=(a0+1)%na;
+        tx[r*TA+q]+=o[2]*((gd[r0*na+a0]*(1-t)+gd[r0*na+a1]*t)*(1-sr)+(gd[(r0+1)*na+a0]*(1-t)+gd[(r0+1)*na+a1]*t)*sr);}});
+    P=Int32Array.from(hp);B=Float32Array.from(hb);acc=new Float32Array(W*H);
+    TI=Int32Array.from(hr,r=>Math.min(TR-1,(r-RI)/(RO-RI)*TR|0)*TA);AA=Float32Array.from(ha,a=>(a/6.28318+1)*TA);OM=Float32Array.from(hr,r=>Math.pow(r,-1.5)*TA/6.28318*9);
+    ready=true;draw();horn.draw();btn.classList.add('on');go();
+  }
+  function draw(){
+    acc.fill(0);const t1=time%PER,t2=(time+PER/2)%PER,w1=1-Math.abs(2*t1/PER-1),w2=1-w1;
+    for(let k=0;k<P.length;k++){const a=(AA[k]-OM[k]*t1+8*TA)|0,b=(AA[k]-OM[k]*t2+8*TA+170)|0,n=tx[TI[k]+(a&511)]*w1+tx[TI[k]+(b&511)]*w2,c=Math.max(0,n*2.5-.62);acc[P[k]]+=B[k]*(.12+c*c*1.25);}
+    for(let k=0;k<acc.length;k++){const e=acc[k],j=k*4;if(e<=0){D[j]=D[j+1]=3;D[j+2]=8;D[j+3]=hole[k];continue;}
+      const m=1-Math.exp(-e*1.5);D[j]=255*Math.min(1,m*1.45);D[j+1]=238*m;D[j+2]=205*Math.pow(m,1.9);D[j+3]=hole[k]||255*Math.min(1,m*2.2);}
+    g.putImageData(im,0,0);
+  }
+  /* about 24 pictures a second, only while it is on the screen. Slow phones get fewer, and it rests 20 seconds after the last click. */
+  let gapMs=39,cost=0,count=0;
+  function tick(t){
+    if(!seen||document.hidden||(t-used>20000&&!horn.busy())){going=false;return;}
+    requestAnimationFrame(tick);if(t-last<gapMs)return;
+    const dt=Math.min(.09,(t-last)/1000),t0=performance.now();last=t;boost*=.93;time+=dt*(1+boost);draw();horn.step(dt);horn.draw();
+    cost+=performance.now()-t0;if(++count===20){gapMs=cost/20>22?110:cost/20>12?70:39;cost=count=0;}
+  }
+  function go(){if(!ready||going||calm||!seen)return;going=true;last=performance.now();requestAnimationFrame(tick);}
+  function build(){const t=performance.now();while(row<H&&performance.now()-t<7)trace(row++);if(row<H)requestAnimationFrame(build);else finish();}
+  function start(){if(busy)return;busy=true;build();
+    fetch('/api/lines').then(r=>{if(!r.ok)throw 0;return r.json();}).then(a=>{if(Array.isArray(a)&&a.length){lines=a;bag=[];}}).catch(()=>{});}
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(e){if(e.some(x=>x.isIntersecting))start();},{rootMargin:'900px'}).observe(btn);
+    new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;used=performance.now();go();}).observe(btn);
+    btn.addEventListener('pointerenter',function(){used=performance.now();go();});
+  }else{seen=true;start();}
+  document.addEventListener('visibilitychange',go);
   })();
   </script>
 </body>
