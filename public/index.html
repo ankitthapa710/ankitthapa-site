@@ -49,8 +49,7 @@
       font-size: 16px;
       font-weight: 600;
     }
-    .top { margin-bottom: 24px; }
-    .top .small { margin-top: 2px; }
+    .name { margin-bottom: 24px; }
     p { margin-bottom: 16px; color: var(--text); }
     .muted { color: var(--muted); }
 
@@ -298,7 +297,9 @@
     #viewer button { position: absolute; width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(10,12,28,.8); color: var(--text); font-size: 22px; line-height: 1; cursor: pointer; }
     #viewer .x { top: 14px; right: 14px; } #viewer .b { left: 14px; top: calc(50% - 21px); } #viewer .f { right: 14px; top: calc(50% - 21px); }
 
+    footer .small { letter-spacing: 0; }
     footer {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px;
       margin-top: 72px;
       font-size: 13px;
       letter-spacing: .12em;
@@ -309,7 +310,7 @@
 <body>
   <canvas id="sky" aria-hidden="true"></canvas>
   <main>
-    <div class="top"><div class="name">Ankit Thapa</div><div class="small">Site last updated on: <span id="updated">Dec 28 2026</span></div></div>
+    <div class="name">Ankit Thapa</div>
 
     <p>
       I'm a physics grad student at Clarkson University. My Master's thesis 
@@ -372,7 +373,7 @@
     </section>
 
     <section id="games">
-      <h2>PC games I love and played</h2>
+      <h2>Story games I've played and loved</h2>
       <div class="tabs" role="tablist" id="gametabs"></div>
       <div id="gamepanels"></div>
     </section>
@@ -390,7 +391,7 @@
       </ul>
     </section>
 
-    <footer>DAMAK · POTSDAM</footer>
+    <footer><span>DAMAK · POTSDAM</span><span class="small">Site last updated on: <span id="updated">Dec 28 2026</span></span></footer>
     <details class="why">
       <summary>Why this site exists</summary>
       <p>I made this website so I can be held accountable for my laziness. People might be checking it without me knowing, or at least I'd like to think so, and that makes me want to keep maintaining it, updating it and learning.</p>
@@ -599,14 +600,14 @@
       {"title": "The Beginning of Infinity", "author": "David Deutsch", "genre": "Science"},
       ]
     };
-    /* PC games. One line per game: title, year it came out on PC, and a cover (a web address, or a file in books-cover) */
+    /* PC games, in the order I played them (same order as the lines here). One line per game: title, year it came out on PC, and a cover (a web address, or a file in books-cover) */
     const GAMES = [
+      {"title": "Spider-Man 2", "year": 2004, "cover": "https://upload.wikimedia.org/wikipedia/en/9/94/Spider-Man_2_Game_Cover.jpg"},
       {"title": "Project IGI", "year": 2000, "cover": "https://upload.wikimedia.org/wikipedia/en/f/fe/Project_I.G.I._I%27m_Going_In_%28cover%29.jpg"},
       {"title": "Far Cry 4", "year": 2014, "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/298110/library_600x900.jpg"},
       {"title": "Far Cry 5", "year": 2018, "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/552520/library_600x900.jpg"},
       {"title": "Call of Duty: Modern Warfare Remastered", "year": 2017, "cover": "https://upload.wikimedia.org/wikipedia/en/d/d4/Call_of_Duty_-_Modern_Warfare_Remastered.jpeg"},
       {"title": "Red Dead Redemption 2", "year": 2019, "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/library_600x900.jpg"},
-      {"title": "Spider-Man 2", "year": 2004, "cover": "https://upload.wikimedia.org/wikipedia/en/9/94/Spider-Man_2_Game_Cover.jpg"},
     ];
     /* "Site last updated on": the day of the last upload to GitHub. If GitHub can't be reached, the date written in the page stays */
     fetch("https://api.github.com/repos/ankitthapa710/ankitthapa-site/commits?per_page=1").then(r => r.ok ? r.json() : []).then(c => {
@@ -834,7 +835,7 @@
     books.show("read");
 
     const games = tabGroup("gametabs", "gamepanels");
-    games.add("played", "Played", buildSlider(GAMES.map(g => ({ title: g.title, author: String(g.year), cover: g.cover, game: true }))), GAMES.length);
+    games.add("played", "My games", buildSlider(GAMES.map(g => ({ title: g.title, author: String(g.year), cover: g.cover, game: true }))), GAMES.length);
     games.add("suggest", "Suggest me a game", suggestBox("game"));
     games.show("played");
 
