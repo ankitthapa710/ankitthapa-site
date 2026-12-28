@@ -1,6 +1,7 @@
 // Serves the website, and brings the published Google Doc to it:
 //   /api/notes  -> the text of the Doc
 //   /api/img    -> a picture from the Doc
+//   /api/lines  -> the lines of the Doc "One Line a Day", for the black hole
 // It also keeps the book and game suggestions from visitors:
 //   /api/suggest  -> visitors send a book or a game, and the site shows the ones you approved
 //   /api/gamecover -> finds the official cover of a suggested game on Steam
@@ -40,6 +41,22 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" }
 });
 const clean = (v, max) => String(v == null ? "" : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e]+/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+
+// the numbered lines of the second Doc, as a plain list
+const LINES = "https://docs.google.com/document/d/e/2PACX-1vR0GdRst0BNP-gIpgBD05H_qT7NJ7CX2VEBGTkktDJgeTrANGkosvRB0wE4iQ1mrVgmt481xix6DDfj/pub?embedded=true";
+async function oneLines() {
+  const r = await fetch(LINES, { cf: { cacheTtl: 120, cacheEverything: true } });
+  if (!r.ok) return json({ error: "Could not read the Google Doc" }, 502);
+  const names = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "’", lsquo: "‘", ldquo: "“", rdquo: "”", ndash: "–", mdash: "—", hellip: "…" };
+  const text = h => h.replace(/<[^>]*>/g, "").replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => {
+    if (e[0] !== "#") return names[e.toLowerCase()] || m;
+    const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1);
+    return n > 31 && n < 0x110000 ? String.fromCodePoint(n) : " ";
+  }).replace(/\s+/g, " ").trim();
+  const list = [...(await r.text()).replace(/<(script|style)[\s\S]*?<\/\1>/g, "").matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map(m => text(m[1].replace(/<br[^>]*>/g, " "))).filter(Boolean);
+  if (!list.length) return json({ error: "No lines found" }, 502);
+  return new Response(JSON.stringify(list), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60", "x-content-type-options": "nosniff" } });
+}
 
 /* the little box that stores suggestions */
 export class SuggestBox extends DurableObject {
@@ -176,6 +193,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === "/api/notes") return notes();
+    if (url.pathname === "/api/lines") return oneLines();
     if (url.pathname === "/api/img") return picture(url.searchParams.get("src"));
     if (url.pathname === "/api/suggest") return suggest(request, env, url, ctx);
     if (url.pathname === "/api/gamecover") return gameCover(url.searchParams.get("t"));
