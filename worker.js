@@ -63,7 +63,7 @@ export class SuggestBox extends DurableObject {
     this.sql.exec("INSERT INTO books (title, author, name, at) VALUES (?, ?, ?, ?)", b.title, b.author, b.by, Date.now());
     return this.allow("mail", 40) ? "new" : "ok";   // at most 40 emails a day
   }
-  approved() { return this.sql.exec("SELECT title, author, name AS by FROM books WHERE ok = 1 ORDER BY id DESC LIMIT 60").toArray(); }
+  approved() { return this.sql.exec("SELECT title, author FROM books WHERE ok = 1 ORDER BY id DESC LIMIT 60").toArray(); }
   all() { return this.sql.exec("SELECT id, title, author, name AS by, at, ok FROM books ORDER BY ok, id DESC").toArray(); }
   change(id, what) {
     if (what === "approve") this.sql.exec("UPDATE books SET ok = 1 WHERE id = ?", id);
