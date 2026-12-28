@@ -587,13 +587,16 @@
       cover.appendChild(f);
     }
     async function findCover(b) {
-      const key = "cover:" + b.title + "|" + b.author;
+      const key = (b.author ? "cover:" : "cover2:") + b.title + "|" + b.author;
       const saved = cacheGet(key);
       if (saved) return saved;
-      const q = "https://openlibrary.org/search.json?limit=1&fields=cover_i&title=" +
-        encodeURIComponent(b.title.replace(/:.*$/, "")) + "&author=" + encodeURIComponent(b.author.split(/ and |, /)[0]);
-      const j = await (await fetch(q)).json();
-      const id = j.docs && j.docs[0] && j.docs[0].cover_i;
+      const ask = async (n, author) => (await (await fetch("https://openlibrary.org/search.json?limit=" + n + "&fields=cover_i,title&title=" +
+        encodeURIComponent(b.title.replace(/:.*$/, "")) + (author ? "&author=" + encodeURIComponent(author) : ""))).json()).docs || [];
+      const plain = t => t.toLowerCase().replace(/^(the|an?) /, "").replace(/[^\p{L}\p{N}]/gu, "");
+      let id = null;
+      if (b.author) id = ((await ask(1, b.author.split(/ and |, /)[0]))[0] || {}).cover_i;
+      /* no author, or the author is misspelled: search by title alone, but only take a book with the very same title */
+      if (!id) id = ((await ask(8)).find(d => d.cover_i && plain(d.title || "") === plain(b.title)) || {}).cover_i;
       if (!id) return null;
       const url = "https://covers.openlibrary.org/b/id/" + id + "-L.jpg?default=false";
       cacheSet(key, url);
@@ -734,7 +737,7 @@
         const l = mk("label", "", text), i = mk("input"); i.name = name; i.maxLength = max; i.required = !!req; i.autocomplete = name === "by" ? "name" : "off";
         l.appendChild(i); form.appendChild(l); return i;
       };
-      const title = field("title", "Book title", 120, true); field("author", "Author (optional)", 80); field("by", "Your name (optional)", 40);
+      const title = field("title", "Book title", 120, true); field("author", "Author (optional)", 80); field("by", "Your name (optional, only I will see it)", 40);
       const hp = field("website", "Leave this empty", 50); hp.parentElement.className = "hp"; hp.tabIndex = -1; hp.parentElement.setAttribute("aria-hidden", "true");
       form.appendChild(send); say.setAttribute("aria-live", "polite");
       form.addEventListener("submit", async e => {
@@ -757,7 +760,7 @@
       tabsEl.appendChild(btn); panelsEl.appendChild(panel);
       fetch("/api/suggest").then(r => r.ok ? r.json() : []).then(b => {
         if (!Array.isArray(b) || !b.length) return;
-        list.append(mk("h3", "", "Suggested by visitors"), buildSlider(b.map(x => ({ title: x.title, author: x.author || "", status: x.by ? "From " + x.by : "" }))));
+        list.append(mk("h3", "", "Suggested by visitors"), buildSlider(b.map(x => ({ title: x.title, author: x.author || "" }))));
       }).catch(() => {});
     })();
     function show(key) {
