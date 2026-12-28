@@ -93,34 +93,53 @@
 
     /* Notes: a book, one note per page */
     main > p { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-    .book3d { position: relative; perspective: 2400px; display: grid; margin-right: 10px; outline: none; }
-    .book3d::before, .book3d::after {
-      content: ""; position: absolute; border-radius: 8px 10px 10px 8px; pointer-events: none;
-      border: 1px solid rgba(240,220,185,.16); border-left: 0; background: rgba(92,77,58,.18);
-    }
-    .book3d::before { inset: 4px -5px -4px 4px; }
-    .book3d::after { inset: 8px -10px -8px 8px; }
-    /* spiral binding */
-    .coil { position: absolute; left: -22px; top: 0; bottom: 0; width: 56px; z-index: 3; pointer-events: none; }
-    .coil svg { display: block; width: 100%; height: 100%; overflow: visible; }
-    .page {
-      grid-area: 1 / 1; position: relative; z-index: 1; min-width: 0; display: flex; flex-direction: column;
-      padding: 44px 56px 26px 76px; border-radius: 8px 10px 10px 8px; transform-origin: left center;
-      background:
-        linear-gradient(90deg, rgba(12,8,4,.22) 0, rgba(12,8,4,.10) 30px, transparent 60px),
-        rgba(168,146,114,.24);  /* page color; last number = how solid the page is (0 clear, 1 solid) */
-      border: 1px solid rgba(240,220,185,.20);
-      color: #f4ebd9; font-family: "Newsreader", Georgia, serif;
-      -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
-    }
-    .page.turning { z-index: 2; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
-    .page h3 { font-size: 25px; font-weight: 500; line-height: 1.3; text-align: center; margin-bottom: 20px; text-wrap: balance; }
-    .page p { font-size: 18px; line-height: 1.62; color: inherit; margin-bottom: 11px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 3 3; overflow-wrap: anywhere; }
-    .page p.center { text-align: center; }
-    .page img { display: block; max-width: 100%; max-height: 340px; margin: 16px auto 18px; border-radius: 6px; }
-    .page p b { font-weight: 600; }
-    .page > div:first-child { margin: auto 0; }
-    .page .no { padding-top: 14px; text-align: center; font-size: 14px; color: rgba(244,235,217,.65); }
+    /* paper colors: page, ink, gold, page edges */
+    .bk { --paper: #efe4cd; --ink: #2b2118; --gold: #a8752a; --edge1: #d9ccb0; --edge2: #b5a687; }
+    .bk { position: relative; width: var(--W); height: var(--H); left: 50%; margin-left: calc(var(--W) / -2); perspective: 2600px; perspective-origin: 50% 40%; outline: none; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+    .bk .cover { position: absolute; inset: -9px -12px -11px; border-radius: 9px; background: #1b130d; box-shadow: 0 30px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(230,195,126,.16); }
+    .bk .stack { position: absolute; top: 2px; bottom: -4px; width: 9px; background: repeating-linear-gradient(90deg, var(--edge1) 0 1px, var(--edge2) 1px 2px); }
+    .bk .stack.l { right: 100%; border-radius: 3px 0 0 4px; } .bk .stack.r { left: 100%; border-radius: 0 3px 4px 0; }
+    .bk .side { position: absolute; top: 0; height: 100%; width: var(--PW); overflow: hidden; }
+    .bk .side.r { right: 0; } .bk .side.l { left: 0; }
+    .sheet { position: absolute; top: 0; left: 0; width: var(--PW); height: var(--H); box-sizing: border-box; padding: 44px 46px 46px; background: var(--paper); color: var(--ink); font-family: "Newsreader", Georgia, serif; }
+    .sheet::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--gut); }
+    .sheet.L { --gut: linear-gradient(270deg, rgba(0,0,0,.42) 0, rgba(0,0,0,.2) 3%, rgba(0,0,0,.07) 9%, rgba(255,255,255,.05) 18%, transparent 34%); padding-right: 52px; }
+    .sheet.R { --gut: linear-gradient(90deg, rgba(0,0,0,.42) 0, rgba(0,0,0,.2) 3%, rgba(0,0,0,.07) 9%, rgba(255,255,255,.05) 18%, transparent 34%); padding-left: 52px; }
+    .sheet .in { position: relative; height: 100%; }
+    .sheet h3 { font-size: 24px; font-weight: 500; line-height: 1.28; text-align: center; margin: 0 0 16px; text-wrap: balance; }
+    .sheet p { color: inherit; font-size: 17px; line-height: 1.55; margin: 0 0 10px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 3 3; overflow-wrap: anywhere; }
+    .sheet p.more { text-align-last: justify; margin-bottom: 0; }
+    .sheet p.center { text-align: center; } .sheet p b { font-weight: 600; }
+    .sheet .pic { display: block; max-width: 100%; max-height: 300px; margin: 14px auto; border-radius: 5px; }
+    .sheet .num { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 13px; opacity: .6; }
+    .sheet .open { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 8px 20px; }
+    .sheet .open i { font-style: normal; font-size: 64px; line-height: 1; color: var(--gold); opacity: .9; }
+    .sheet .open s { text-decoration: none; width: 54px; height: 1px; background: var(--gold); opacity: .6; margin: 22px 0; }
+    .sheet .open h3 { font-size: 30px; margin: 0; }
+    .sheet .mid { display: flex; flex-direction: column; justify-content: center; }
+    .leaf, .leaf .st { position: absolute; top: 0; transform-style: preserve-3d; transform-origin: 0 50%; }
+    .leaf { left: calc(100% - var(--PW)); width: var(--PW); height: 100%; pointer-events: none; }
+    .leaf .st { left: 0; height: var(--H); }
+    .leaf .f { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .leaf .f.b { transform: rotateY(180deg); }
+    .leaf .f u { position: absolute; inset: 0; display: block; }
+    .shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+    .side.r .shade { background: linear-gradient(90deg, rgba(0,0,0,.7), rgba(0,0,0,.25) 55%, transparent); } .side.l .shade { background: linear-gradient(270deg, rgba(0,0,0,.7), rgba(0,0,0,.25) 55%, transparent); }
+    .bk.one .side.l, .bk.one .stack.l { display: none; } .bk.one { overflow: hidden; border-radius: 4px; } .bk.one .sheet { padding: 30px 22px 44px 30px; }
+    .bk.go-r { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%22-1 -1 26 26%22%3E%3Cg%3E%3Cpath d=%22M23 5.5V20c0 2.2-1.8 4-4 4h-7.3c-1.08 0-2.1-.43-2.85-1.19L1 14.83s1.26-1.23 1.3-1.25c.22-.19.49-.29.79-.29.22 0 .42.06.6.16.04.01 4.31 2.46 4.31 2.46V4c0-.83.67-1.5 1.5-1.5S11 3.17 11 4v7h1V1.5c0-.83.67-1.5 1.5-1.5S15 .67 15 1.5V11h1V2.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V11h1V5.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5z%22 fill=%22%23fffaf0%22 stroke=%22%232b2118%22 stroke-width=%221.7%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E") 9 8, grab; }
+    .bk.go-l { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%22-1 -1 26 26%22%3E%3Cg transform=%22translate(24 0) scale(-1 1)%22%3E%3Cpath d=%22M23 5.5V20c0 2.2-1.8 4-4 4h-7.3c-1.08 0-2.1-.43-2.85-1.19L1 14.83s1.26-1.23 1.3-1.25c.22-.19.49-.29.79-.29.22 0 .42.06.6.16.04.01 4.31 2.46 4.31 2.46V4c0-.83.67-1.5 1.5-1.5S11 3.17 11 4v7h1V1.5c0-.83.67-1.5 1.5-1.5S15 .67 15 1.5V11h1V2.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5V11h1V5.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5z%22 fill=%22%23fffaf0%22 stroke=%22%232b2118%22 stroke-width=%221.7%22 stroke-linejoin=%22round%22/%3E%3C/g%3E%3C/svg%3E") 9 8, grab; }
+    .bk.pinch-r { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22 viewBox=%220 1 26 26%22%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%232b2118%22 stroke-width=%2210.1%22/%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%23fffaf0%22 stroke-width=%227.5%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%232b2118%22 stroke-width=%2213.1%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%23fffaf0%22 stroke-width=%2210.5%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%232b2118%22 stroke-width=%225.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%23fffaf0%22 stroke-width=%222.9%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13 15.500L19.300 15.500%22 stroke=%22%23fffaf0%22 stroke-width=%224.500%22/%3E%3C/g%3E%3C/svg%3E") 3 6, grabbing; }
+    .bk.pinch-l { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22 viewBox=%220 1 26 26%22%3E%3Cg transform=%22translate(26 0) scale(-1 1)%22%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%232b2118%22 stroke-width=%2210.1%22/%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%23fffaf0%22 stroke-width=%227.5%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%232b2118%22 stroke-width=%2213.1%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%23fffaf0%22 stroke-width=%2210.5%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%232b2118%22 stroke-width=%225.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%23fffaf0%22 stroke-width=%222.9%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13 15.500L19.300 15.500%22 stroke=%22%23fffaf0%22 stroke-width=%224.500%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 17 6, grabbing; }
+    .bk.auto { cursor: none; }
+    .bk .hand { position: absolute; left: 0; top: 0; width: 20px; height: 20px; margin: -6px 0 0 -3px; z-index: 6; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22 viewBox=%220 1 26 26%22%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%232b2118%22 stroke-width=%2210.1%22/%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%23fffaf0%22 stroke-width=%227.5%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%232b2118%22 stroke-width=%2213.1%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%23fffaf0%22 stroke-width=%2210.5%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%232b2118%22 stroke-width=%225.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%23fffaf0%22 stroke-width=%222.9%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13 15.500L19.300 15.500%22 stroke=%22%23fffaf0%22 stroke-width=%224.500%22/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+    .bk .hand.l { margin-left: -17px; background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2220%22 height=%2220%22 viewBox=%220 1 26 26%22%3E%3Cg transform=%22translate(26 0) scale(-1 1)%22%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%232b2118%22 stroke-width=%2210.1%22/%3E%3Cpath d=%22M17.500 22L19 25.500%22 stroke=%22%23fffaf0%22 stroke-width=%227.5%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%232b2118%22 stroke-width=%2213.1%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M16.500 15.500L16.500 19%22 stroke=%22%23fffaf0%22 stroke-width=%2210.5%22/%3E%3Cpath d=%22M12 17.500Q8.500 15.500 4.600 10.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%232b2118%22 stroke-width=%226.1%22/%3E%3Cpath d=%22M12.500 12.500Q9 6.200 3.900 7.600%22 stroke=%22%23fffaf0%22 stroke-width=%223.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%232b2118%22 stroke-width=%225.5%22/%3E%3Cpath d=%22M20.800 13.500L20.800 12%22 stroke=%22%23fffaf0%22 stroke-width=%222.9%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M17.400 13L17.400 10%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%232b2118%22 stroke-width=%225.6%22/%3E%3Cpath d=%22M13.800 13.500L13.800 9.400%22 stroke=%22%23fffaf0%22 stroke-width=%223.0%22/%3E%3Cpath d=%22M13 15.500L19.300 15.500%22 stroke=%22%23fffaf0%22 stroke-width=%224.500%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+    .bk.tap, .bk.tap .row { cursor: pointer; }
+    .sheet .toclist { display: block; }
+    .sheet .row { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 6px 6px; font: inherit; font-size: 16.5px; line-height: 1.3; text-align: left; color: inherit; background: none; border: 0; border-radius: 4px; cursor: inherit; }
+    .sheet .row:hover, .sheet .row:focus-visible { background: rgba(200,150,70,.16); outline: none; }
+    .sheet .row .nm { flex: 0 1 auto; text-wrap: balance; } .sheet .row .dots { flex: 1 1 16px; min-width: 16px; border-bottom: 1.5px dotted currentColor; opacity: .4; } .sheet .row .pg { color: var(--gold); font-variant-numeric: tabular-nums; }
+    .sheet .open.title h3 { font-size: 34px; } .sheet .open em { font-style: italic; font-size: 17px; opacity: .8; }
+    .bk.one .row { font-size: 15.5px; line-height: 1.22; padding: 5px 4px; } .bk.one .toclist { margin: 0 -6px; } .bk.one h3 { margin-bottom: 12px; font-size: 22px; }
     .turn { display: flex; justify-content: space-between; align-items: center; margin: 26px 0 0; font-size: 14px; color: var(--muted); }
     .turn button {
       font: inherit; color: var(--text); cursor: pointer; background: rgba(255,255,255,.06);
@@ -128,19 +147,11 @@
     }
     .turn button:hover { background: rgba(255,255,255,.13); border-color: rgba(255,255,255,.35); }
     .turn button:disabled { opacity: .3; cursor: default; background: transparent; }
-    /* buttons sit above the book, so they stay in the same place whatever the page length */
-    @media (min-width: 701px) {
-      #notes { display: flex; flex-direction: column; scroll-margin-top: 16px; }
-      #notes .turn { order: -1; margin: 0 0 16px; }
-      .book3d.next-side { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2222%22 height=%2222%22 viewBox=%220 0 44 44%22%3E%3Ccircle cx=%2222%22 cy=%2222%22 r=%2220%22 fill=%22%2314121a%22 fill-opacity=%22.8%22 stroke=%22%23f4ebd9%22 stroke-width=%222%22/%3E%3Cpath d=%22M18 13l9 9-9 9%22 fill=%22none%22 stroke=%22%23f4ebd9%22 stroke-width=%224.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 11 11, pointer; }
-      .book3d.prev-side { cursor: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2222%22 height=%2222%22 viewBox=%220 0 44 44%22%3E%3Ccircle cx=%2222%22 cy=%2222%22 r=%2220%22 fill=%22%2314121a%22 fill-opacity=%22.8%22 stroke=%22%23f4ebd9%22 stroke-width=%222%22/%3E%3Cpath d=%22M26 13l-9 9 9 9%22 fill=%22none%22 stroke=%22%23f4ebd9%22 stroke-width=%224.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") 11 11, pointer; }
-    }
-    @media (max-width: 700px) {
-      .page { padding: 30px 20px 18px 42px; }
-      .coil { left: -16px; width: 42px; }
-      .page h3 { font-size: 22px; }
-      .page p { font-size: 17px; }
-    }
+    .turn { margin: 0 0 26px; } .turn button { white-space: nowrap; }
+    .turn .midb { display: flex; align-items: center; gap: 12px; } .turn .nth { white-space: nowrap; } .turn .nth:empty { display: none; }
+    .turn .toc { color: #f3e9d8; background: #43392c; border-color: #65573f; } .turn .toc:hover { background: #55482f; border-color: #8a7548; }
+    #notes { scroll-margin-top: 16px; padding-bottom: 14px; }
+    @media (max-width: 700px) { .turn { font-size: 13px; } .turn button { padding: 7px 11px; } .turn .midb { gap: 8px; } }
     .doc[hidden] { display: none; }
 
     /* galaxy sentence and hover notes (only when there is room for the galaxy) */
@@ -916,113 +927,196 @@
       return notes.map(l => l.length > 1 && str(l[0]) && str(l[0]).length <= 100 ? { title: str(l[0]), lines: l.slice(1) } : { title: "", lines: l });
     }
 
-    function showNotes(notes) {
-      const host = document.getElementById("notes"), N = notes.length;
-      const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
-      const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const book = mk("div", "book3d"), bar = mk("div", "turn");
-      const back = mk("button", "", "\u2039 Previous"), where = mk("span"), fwd = mk("button", "", "Next \u203a");
-      back.type = fwd.type = "button"; book.tabIndex = 0; where.setAttribute("aria-live", "polite");
+    /* the notes book: fixed size, pages that bend, contents in front (made from the Google Doc) */
+    function realBook(host, notes, imgSrc) {
+      const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
+      const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, N = notes.length;
+      const bar = mk("div", "turn"), back = mk("button", "", "\u2039 Previous"), where = mk("span", "nth"), toc = mk("button", "toc", "\u2630 Contents"), midb = mk("div", "midb"), fwd = mk("button", "", "Next \u203a"), book = mk("div", "bk");
+      back.type = fwd.type = toc.type = "button"; midb.append(toc, where); toc.title = "Go to the contents"; book.tabIndex = 0; where.setAttribute("aria-live", "polite");
       book.setAttribute("role", "group"); book.setAttribute("aria-label", "Notes book, use the arrow keys to turn pages");
-      bar.append(back, where, fwd); host.append(book, bar); const coil = mk("div", "coil"); coil.setAttribute("aria-hidden", "true"); book.appendChild(coil);
-      /* binding colors, top to bottom */
-      const WIRE = [[240, 196, 120], [236, 150, 128], [206, 138, 204], [146, 160, 236], [112, 200, 206]];
-      const drawCoil = () => {
-        const k = innerWidth > 700 ? 1 : 0.75, H = coil.clientHeight / k; if (!H) return;
-        const n = Math.max(4, Math.floor((H - 44) / 27)), gap = (H - 44) / n, a = [];
-        const mix = (c, t, q) => c.map(v => Math.round(v + (t - v) * q)).join(",");
-        for (let i = 0; i <= n; i++) {
-          const y = 22 + i * gap, f = i / n * (WIRE.length - 1), g = Math.min(WIRE.length - 2, Math.floor(f));
-          const c = WIRE[g].map((v, z) => v + (WIRE[g + 1][z] - v) * (f - g));
-          a.push('<rect x="35" y="' + (y - 6.5) + '" width="9" height="13" rx="3" fill="#07070d" stroke="rgba(255,240,215,.20)"/>');
-          for (const o of [-3, 3]) {
-            const d = "M39.5 " + (y + o) + "C36 " + (y + o - 11) + " 9 " + (y + o - 13) + " 6 " + (y + o - 2) + "C4.500 " + (y + o + 5) + " 12 " + (y + o + 8) + " 21.5 " + (y + o + 7);
-            a.push('<path d="' + d + '" transform="translate(1 2.2)" stroke="rgba(0,0,0,.38)" stroke-width="3.6"/>',
-              '<path d="' + d + '" stroke="rgb(' + mix(c, 0, 0.45) + ')" stroke-width="3.2"/>',
-              '<path d="' + d + '" stroke="rgb(' + mix(c, 0, 0) + ')" stroke-width="2.1"/>',
-              '<path d="' + d + '" transform="translate(-.2 -.5)" stroke="rgba(' + mix(c, 255, 0.75) + ',.9)" stroke-width=".7"/>');
-          }
-        }
-        coil.innerHTML = '<svg viewBox="0 0 56 ' + H + '" preserveAspectRatio="xMinYMin meet" fill="none" stroke-linecap="round">' + a.join("") + "</svg>";
-      };
-      if ("ResizeObserver" in window) new ResizeObserver(drawCoil).observe(coil); else setTimeout(drawCoil, 60);
-      let at = 0, busy = false, tall = 0;
+      bar.append(back, midb, fwd); host.append(bar, book);
+      let hits = [], two, W, H, PW, pages = [], at = 0, step = 2, busy = false, cur = null, SL, SR, sl, sr, stL, stR;
 
-      const makePage = i => {
-        const n = notes[i], pg = mk("article", "page"), inner = mk("div");
-        if (n.title) inner.appendChild(mk("h3", "", n.title));
-        n.lines.forEach(l => {
-          if (l[0].img) {
-            const im = mk("img"); im.referrerPolicy = "no-referrer"; im.alt = l[0].alt || n.title; im.onerror = () => im.remove(); im.src = "/api/img?src=" + encodeURIComponent(l[0].img);
-            inner.appendChild(im); return;
-          }
-          const p = mk("p"), all = l.map(r => r.t).join("");
-          if (all.includes("\u2192") && all.length < 70) p.className = "center";
-          l.forEach(r => p.appendChild(r.b ? mk("b", "", r.t) : document.createTextNode(r.t)));
-          inner.appendChild(p);
+      /* ---------- the pages: every note is cut into pages of one fixed size ---------- */
+      const block = (l, title) => {
+        if (l[0].img) { const im = mk("img", "pic"); im.referrerPolicy = "no-referrer"; im.draggable = false; im.alt = title; im.src = imgSrc(l[0].img); return im; }
+        const p = mk("p"), all = l.map(r => r.t).join(""); if (all.includes("\u2192") && all.length < 70) p.className = "center";
+        l.forEach(r => p.appendChild(r.b ? mk("b", "", r.t) : document.createTextNode(r.t))); return p;
+      };
+      const words = l => l.flatMap(r => r.t.split(/(?<=\s)/).map(t => ({ t, b: r.b })));
+      const glue = w => { const o = []; w.forEach(x => { const z = o[o.length - 1]; if (z && z.b === x.b) z.t += x.t; else o.push({ t: x.t, b: x.b }); }); return o; };
+      function paginate() {
+        pages = [];
+        const test = mk("div", "sheet R"), box = mk("div", "in"); test.style.visibility = "hidden"; test.appendChild(box); book.appendChild(test);
+        const room = H - parseFloat(getComputedStyle(test).paddingTop) - parseFloat(getComputedStyle(test).paddingBottom);
+        const fits = () => { const z = box.lastElementChild; return !z || z.offsetTop + z.offsetHeight <= room + 1; };
+        const flow = (els, first) => {
+          const out = []; let pg = []; box.replaceChildren();
+          const push = e => { box.appendChild(e); pg.push(e); }, turn = () => { out.push(pg); pg = []; box.replaceChildren(); };
+          if (first) push(first);
+          els.slice().forEach(function add(l) {
+            const e = block(l.line, l.title); if (l.line[0].img) { e.style.height = Math.min(300, PW * .56) + "px"; e.style.width = "auto"; }
+            push(e); if (fits()) return;
+            e.remove(); pg.pop();
+            if (l.line[0].img) { turn(); push(e); return; }
+            const w = words(l.line); let a = 0, b = w.length;
+            while (a < b) { const m = (a + b + 1) >> 1, t = block(glue(w.slice(0, m)), l.title); box.appendChild(t); fits() ? a = m : b = m - 1; t.remove(); }
+            if (a > 9) { const t = block(glue(w.slice(0, a)), l.title); t.classList.add("more"); push(t); } else a = 0;
+            turn(); add({ line: glue(w.slice(a)), title: l.title });
+          });
+          out.push(pg); return out;
+        };
+        notes.forEach((n, i) => {
+          const els = n.lines.map(line => ({ line, title: n.title })), h = n.title ? mk("h3", "", n.title) : null;
+          const plain = flow(els, null);
+          if (two && plain.length === 1 && h) {
+            /* a short note: number and title on the left page, the text on the right one */
+            const o = mk("div", "open"); o.append(mk("i", "", String(i + 1)), mk("s"), h); pages.push({ note: i, el: [o] }, { note: i, el: plain[0], mid: true });
+          } else { const f = flow(els, h); f.forEach(el => pages.push({ note: i, el })); if (two && f.length % 2) pages.push({ note: i, el: [] }); }
         });
-        pg.append(inner, mk("div", "no", String(i + 1)));
-        pg.style.minHeight = tall ? tall + "px" : "340px";
-        return pg;
-      };
-      /* on wide screens pages share one height; only a very long note grows taller */
-      const size = () => {
-        tall = 0; let m = 340;
-        if (innerWidth > 700) {
-          const live = book.querySelector(".page"); if (live) live.remove();
-          for (let i = 0; i < N; i++) { const pg = makePage(i); book.appendChild(pg); m = Math.max(m, pg.offsetHeight); pg.remove(); }
-          tall = Math.min(m, 440);
-        }
-        book.replaceChildren(makePage(at), coil);
-      };
-      const label = () => { where.textContent = "Page " + (at + 1) + " of " + N; back.disabled = at === 0; fwd.disabled = at === N - 1; };
-
-      async function go(d) {
-        const to = at + d;
-        if (busy || to < 0 || to >= N) return;
-        busy = true;
-        const old = book.querySelector(".page"), neu = makePage(to), leaf = d > 0 ? old : neu, under = d > 0 ? neu : old;
-        book.appendChild(neu); at = to; label();
-        if (!calm && leaf.animate) {
-          leaf.classList.add("turning");
-          const dir = d > 0 ? "normal" : "reverse", t = { duration: 950, easing: "cubic-bezier(.45,.05,.35,1)", direction: dir, fill: "both" };
-          const a = [
-            leaf.animate([{ transform: "rotateY(0deg)", opacity: 1 }, { opacity: 1, offset: 0.55 }, { transform: "rotateY(-178deg)", opacity: 0 }], t),
-            leaf.firstElementChild.animate([{ opacity: 1 }, { opacity: 0, offset: 0.42 }, { opacity: 0 }], t),
-            under.animate([{ opacity: 0 }, { opacity: 1, offset: 0.6 }, { opacity: 1 }], t)
-          ];
-          await Promise.all(a.map(x => x.finished)).catch(() => {});
-          a.forEach(x => x.cancel());
-        }
-        leaf.classList.remove("turning"); old.remove(); busy = false;
-        if (host.getBoundingClientRect().top < 0) host.scrollIntoView({ block: "start", behavior: calm ? "auto" : "smooth" });
+        /* the table of contents goes in front. Its lines jump to the note. */
+        const list = [], rows = []; let open = mk("div", "toclist"), head = mk("h3", "", "Contents");
+        const start = first => { box.replaceChildren(); open = mk("div", "toclist"); if (first) box.appendChild(head); box.appendChild(open); list.push(first ? [head, open] : [open]); };
+        start(true);
+        notes.forEach((n, i) => { const b = mk("button", "row"); b.type = "button"; b.dataset.go = i; b.append(mk("span", "nm", n.title || "Note " + (i + 1)), mk("span", "dots"), mk("span", "pg")); open.appendChild(b); if (!fits()) { b.remove(); start(false); open.appendChild(b); } rows.push(b); });
+        let front = list.map(el => ({ note: -1, el }));
+        if (two && front.length % 2) { const c = mk("div", "open title"); c.append(mk("h3", "", "Things I Learned Recently"), mk("s"), mk("em", "", "Ankit Thapa")); front.length === 1 ? front.unshift({ note: -1, el: [c], bare: true }) : front.push({ note: -1, el: [] }); }
+        rows.forEach((b, i) => { b.lastChild.textContent = front.length + pages.findIndex(p => p.note === i) + 1; });
+        pages = front.concat(pages); test.remove();
       }
+      const sheet = (k, side) => {
+        const s = mk("div", "sheet " + side), p = pages[k]; if (!p) return s;
+        const b = mk("div", "in" + (p.mid ? " mid" : "")); p.el.forEach(e => b.appendChild(e.cloneNode(true))); s.appendChild(b);
+        if (!p.el[0] || !p.el[0].className.startsWith("open")) s.appendChild(mk("div", "num", String(k + 1))); return s;
+      };
+
+      /* ---------- the turning page: a strip-by-strip bend, like paper ---------- */
+      const NS = 18;
+  const TURN = 1495, HOLD = 235;     /* milliseconds: one page turn, and how long the hand holds the page after a click */
+      function makeLeaf(front, backK) {
+        const leaf = mk("div", "leaf"), f = sheet(front, "R"), b = sheet(backK, "L"), sw = PW / NS, st = []; let into = leaf;
+        if (backK === null) b.replaceChildren();
+        for (let i = 0; i < NS; i++) {
+          const s = mk("div", "st"), F = mk("div", "f"), B = mk("div", "f b"), a = f.cloneNode(true), c = b.cloneNode(true), sf = mk("u"), sb = mk("u"), w = sw + (i < NS - 1 ? .7 : 0);
+          s.style.width = sw + "px"; if (i) s.style.left = sw + "px"; F.style.width = w + "px"; B.style.width = sw + (i ? .9 : 0) + "px"; B.style.transformOrigin = sw / 2 + "px 50%";
+          a.style.left = -i * sw + "px"; c.style.left = -(PW - (i + 1) * sw) + "px";
+          F.append(a, sf); B.append(c, sb); s.append(F, B); into.appendChild(s); into = s; st.push({ s, sf, sb });
+        }
+        return { leaf, st };
+      }
+      const E = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+      const dark = c => .5 * Math.pow(1 - Math.max(-.15, c), 1.15), shadow = (p, q) => "linear-gradient(90deg,rgba(0,0,0," + p.toFixed(3) + "),rgba(0,0,0," + q.toFixed(3) + "))";
+      const bend = (d, t) => { const lead = .5 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), .85), way = u => lead * (Math.pow(u, .9) - .5); return u => Math.PI * (d < 0 ? 1 - E(1 - t + way(u)) : E(t + way(u))); };
+  /* where the free edge of the page is on the screen, counted from the middle of the book */
+  const edge = (d, t) => { const a = bend(d, t); let x = 0, z = 0; for (let i = 0; i < NS; i++) { const q = a((i + .5) / NS); x += Math.cos(q) * PW / NS; z += Math.sin(q) * PW / NS; } return x * 2600 / (2600 - z); };
+  const reach = (d, x) => { let a = 0, b = 1; for (let i = 0; i < 16; i++) { const m = (a + b) / 2; edge(d, m) > x ? a = m : b = m; } return (a + b) / 2; };
+  function pose(L, t) {
+        /* like a hand turning it: the free edge is carried over first, the middle bends and follows, then it all lies down */
+        const ang = bend(L.d, t); let prev = 0;
+        L.st.forEach((q, i) => {
+          const a = ang((i + .5) / NS); q.s.style.transform = "rotateY(" + (-(a - prev) * 180 / Math.PI).toFixed(3) + "deg)"; prev = a;
+          const c0 = Math.cos(ang(i / NS)), c1 = Math.cos(ang((i + 1) / NS));
+          q.sf.style.background = shadow(dark(c0), dark(c1)); q.sb.style.background = shadow(dark(-c1) * .9, dark(-c0) * .9);
+        });
+        const k = Math.sin(Math.PI * t);
+        sr.style.opacity = (.9 * k * (t < .55 ? 1 : (1 - t) / .45)).toFixed(3); sl.style.opacity = (t > .35 ? .85 * k * (t - .35) / .65 : 0).toFixed(3);
+      }
+
+      /* ---------- putting it on the table ---------- */
+      function lay(l, r) { SL.replaceChildren(l >= 0 && pages[l] ? sheet(l, "L") : mk("div", "sheet L"), sl); SR.replaceChildren(sheet(r, "R"), sr); }
+      const say = k => { const p = pages[k]; where.textContent = p.note < 0 ? "" : (two ? "Note " : "") + (p.note + 1) + " of " + N; toc.disabled = p.note < 0 && k < step; };
+      function rest() {
+        two ? lay(at, at + 1) : lay(-1, at);
+        const q = pages.length > step ? at / (pages.length - step) : 0; stL.style.width = 3 + 8 * q + "px"; stR.style.width = 3 + 8 * (1 - q) + "px";
+        say(at); back.disabled = at === 0; fwd.disabled = at + step >= pages.length;
+        const o = book.getBoundingClientRect(); hits = [...book.querySelectorAll("[data-go]")].map(b => { const q = b.getBoundingClientRect(); return { l: q.left - o.left, r: q.right - o.left, t: q.top - o.top, b: q.bottom - o.top, n: +b.dataset.go }; });
+      }
+      const can = d => d > 0 ? at + step < pages.length : at > 0;
+      function begin(d, to) {
+        if (to === undefined) to = at + d * step;
+        const A = Math.min(at, to), B = Math.max(at, to);     /* the page turns between these two openings */
+        const L = two ? makeLeaf(A + 1, B) : makeLeaf(A, null);
+        two ? lay(A, B + 1) : lay(-1, B);
+        book.appendChild(L.leaf); L.d = d; cur = { L, d, to, t: d > 0 ? 0 : 1 }; pose(L, cur.t); return cur;
+      }
+      function carry(c, x, ms) {
+    /* the hand moves to the edge, pinches it, and lets go; the page falls by itself after that */
+    const h = c.hand, g = Math.min(1, ms / (HOLD * .4)), k = g * g * (3 - 2 * g), ex = PW + edge(c.d, c.t);
+    h.el.style.transform = "translate(" + (h.x + (ex - h.x) * k).toFixed(1) + "px," + (h.y - 26 * Math.sin(Math.PI * x)).toFixed(1) + "px)";
+    if (ms > HOLD * .8) { h.el.style.opacity = Math.max(0, (HOLD - ms) / (HOLD * .2)).toFixed(2); if (!h.off) { h.off = true; book.classList.remove("auto", "pinch-r", "pinch-l"); open(); } }
+  }
+  function settle(c, done) { if (c.hand) c.hand.el.remove(); book.classList.remove("auto", "pinch-r", "pinch-l"); c.L.leaf.remove(); cur = null; busy = false; if (done) at = c.to; sl.style.opacity = sr.style.opacity = 0; rest(); open(); }
+  const open = () => { if (over) { const d = part(over).d; hand(!busy && hit(over) >= 0 ? "tap" : can(d) ? (d > 0 ? "go-r" : "go-l") : ""); } };
+      function run(c, to, ms) {
+        busy = true; peek = null; if (to === (c.d > 0 ? 1 : 0)) say(c.to); const from = c.t, t0 = performance.now(), dur = ms * Math.max(.35, Math.abs(to - from));
+        const soft = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2, out = x => 1 - Math.pow(1 - x, 2.2), ease = Math.abs(to - from) > .9 ? soft : out;
+        (function f(now) { const x = Math.min(1, Math.max(0, (now - t0) / dur)); c.t = from + (to - from) * ease(x); pose(c.L, c.t); if (c.hand) carry(c, x, x * dur); x < 1 ? requestAnimationFrame(f) : settle(c, to === (c.d > 0 ? 1 : 0)); })(t0);
+      }
+      /* the page edge lifts a little toward the hand, to show that it can be turned */
+      let peek = null, grab = null, want = 0, over = null;
+      const drops = () => { if (peek) { const c = peek.c; peek = null; settle(c, false); } };
+      function lift(d, big) {
+        want = d; if (calm || busy || grab) return;
+        if (!peek) { if (!d || !can(d) || cur) return; peek = { c: begin(d), run: false }; }
+        const p = peek; p.to = d === p.c.d ? (big || .12) : 0; if (p.run) return; p.run = true;
+        (function f() {
+          if (peek !== p || grab) { p.run = false; return; }
+          const now = p.c.d > 0 ? p.c.t : 1 - p.c.t, n = now + (p.to - now) * .13;
+          if (p.to === 0 && n < .004) { drops(); if (want) lift(want); return; }
+          p.c.t = p.c.d > 0 ? n : 1 - n; pose(p.c.L, p.c.t);
+          if (Math.abs(p.to - n) < .001) { p.run = false; return; } requestAnimationFrame(f);
+        })();
+      }
+      function go(d, from) { if (peek && peek.c.d !== d) drops(); if (busy || (cur && !peek) || !can(d)) return; if (calm) { at += d * step; rest(); return; } const c = peek ? peek.c : begin(d); if (from && two) takeBy(c, from); run(c, d > 0 ? 1 : 0, TURN); }
+  const takeBy = (c, p) => { const el = mk("div", "hand" + (c.d < 0 ? " l" : "")); c.hand = { el, x: p.x, y: p.y }; el.style.transform = "translate(" + p.x + "px," + p.y + "px)"; book.appendChild(el); hand(""); book.classList.add("auto"); };
+      function jump(k, from) { if (two) k -= k % 2; drops(); if (busy || cur || k === at) return; if (calm) { at = k; rest(); return; } const c = begin(k > at ? 1 : -1, k); if (from && two) takeBy(c, from); run(c, k > at ? 1 : 0, TURN); }
+      const toNote = (n, from) => jump(pages.findIndex(p => p.note === n), from);
+      toc.onclick = () => jump(0);
+      book.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) toNote(+b.dataset.go); });
       back.onclick = () => go(-1); fwd.onclick = () => go(1);
-      book.addEventListener("keydown", e => { if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); });
-      /* with a mouse, click the page itself: left third goes back, the rest goes forward */
-      const side = e => { const q = book.getBoundingClientRect(); return e.clientX < q.left + q.width / 3 ? -1 : 1; };
-      const can = d => at + d >= 0 && at + d < N;
-      const point = e => { const d = e.pointerType === "mouse" && innerWidth > 700 ? side(e) : 0; book.classList.toggle("next-side", d === 1 && can(1)); book.classList.toggle("prev-side", d === -1 && can(-1)); };
-      book.addEventListener("pointermove", point);
-      let downX = 0, downY = 0;
-      book.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; });
-      book.addEventListener("click", e => {
-        if (e.pointerType !== "mouse" || innerWidth <= 700 || e.detail > 1) return;
-        if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6 || String(getSelection()).trim()) return;
-        go(side(e)); point(e);
+      book.addEventListener("keydown", e => { if (e.key === "ArrowRight") { go(1); e.preventDefault(); } if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); } });
+
+      /* take the page with the mouse or a finger and turn it yourself */
+      const part = e => { const r = book.getBoundingClientRect(); return { x: e.clientX - r.left, d: e.clientX > r.left + r.width * (two ? .5 : .3) ? 1 : -1 }; };
+      const hit = e => { const o = book.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, h = hits.find(h => x >= h.l && x <= h.r && y >= h.t && y <= h.b); return h ? h.n : -1; };
+      const hand = c => ["go-r", "go-l", "tap"].forEach(k => book.classList.toggle(k, k === c));
+      book.addEventListener("pointerleave", () => { over = null; if (!grab) { hand(""); lift(0); } });
+      book.addEventListener("pointerdown", e => { if (busy || calm || e.button) return; const p = part(e); grab = { x: e.clientX, y: e.clientY, d: p.d, id: e.pointerId, moved: false, v: 0, lx: e.clientX, lt: e.timeStamp, touch: e.pointerType !== "mouse" }; if (!grab.touch && hit(e) < 0 && can(p.d)) book.classList.add(p.d > 0 ? "pinch-r" : "pinch-l"); });
+      book.addEventListener("pointermove", e => {
+        if (e.pointerType === "mouse") over = { clientX: e.clientX, clientY: e.clientY };
+    if (!grab) { if (e.pointerType === "mouse") { const d = part(e).d, h = !busy && hit(e) >= 0; hand(h ? "tap" : can(d) ? (d > 0 ? "go-r" : "go-l") : ""); lift(h ? 0 : d); } return; }
+        const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
+        if (!grab.moved) { if (Math.hypot(dx, dy) < 7) return; if (grab.touch) { if (Math.abs(dy) > Math.abs(dx)) { grab = null; return; } grab.d = dx < 0 ? 1 : -1; } else if (dx * grab.d > 0) return;
+          if (!can(grab.d)) { grab = null; return; } grab.moved = true; if (peek && peek.c.d !== grab.d) drops(); peek = null; if (!cur) begin(grab.d); grab.t0 = grab.d > 0 ? cur.t : 1 - cur.t; grab.e0 = edge(grab.d, cur.t); if (!grab.touch) book.classList.add(grab.d > 0 ? "pinch-r" : "pinch-l"); try { book.setPointerCapture(e.pointerId); } catch (x) {} }
+        const T = Math.min(1, Math.max(0, grab.t0 - dx * grab.d / (PW * (two ? 1.7 : .95)))); cur.t = two ? reach(grab.d, grab.e0 + dx) : grab.d > 0 ? T : 1 - T; pose(cur.L, cur.t);
+        const dt = e.timeStamp - grab.lt; if (dt > 0) { grab.v = .6 * grab.v + .4 * (-(e.clientX - grab.lx) * grab.d / dt); grab.lx = e.clientX; grab.lt = e.timeStamp; }
       });
-      let x0 = null, y0 = 0;
-      book.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-      book.addEventListener("touchend", e => {
-        if (x0 === null) return;
-        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
-        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
-      }, { passive: true });
-      size(); label();
-      let w = innerWidth;
-      addEventListener("resize", () => { if (innerWidth !== w && !busy) { w = innerWidth; size(); } });
-      if (document.fonts) document.fonts.ready.then(() => { if (!busy) size(); });
+      const drop = e => {
+        if (!grab) return; const g = grab; grab = null; if (e.timeStamp - g.lt > 90) g.v = 0; 
+        if (!g.moved) { if (e.type === "pointerup") { const h = hit(e); const r = book.getBoundingClientRect(), p = g.touch ? null : { x: e.clientX - r.left, y: e.clientY - r.top }; if (h >= 0) toNote(h, p); else if (!g.touch) go(g.d, p); if (!busy) book.classList.remove("pinch-r", "pinch-l"); } return; }
+        const done = g.d > 0 ? cur.t : 1 - cur.t, yes = e.type === "pointerup" && (done > (two ? .3 : .42) || g.v > .45) && g.v > -.3;
+        book.classList.remove("pinch-r", "pinch-l"); open(); run(cur, g.d > 0 ? (yes ? 1 : 0) : (yes ? 0 : 1), TURN * .78);
+      };
+      book.addEventListener("pointerup", drop); book.addEventListener("pointercancel", drop);
+
+      function build() {
+        peek = null; const note = pages[at] ? pages[at].note : -1, vw = document.documentElement.clientWidth;
+        two = vw > 860; step = two ? 2 : 1; W = two ? Math.min(980, vw - 90) : Math.min(host.clientWidth, 520); H = two ? 600 : 560; PW = two ? W / 2 : W;
+        book.className = "bk" + (two ? "" : " one"); book.style.setProperty("--W", W + "px"); book.style.setProperty("--H", H + "px"); book.style.setProperty("--PW", PW + "px");
+        SL = mk("div", "side l"); SR = mk("div", "side r"); sl = mk("div", "shade"); sr = mk("div", "shade"); stL = mk("div", "stack l"); stR = mk("div", "stack r");
+        book.replaceChildren(...(two ? [mk("div", "cover")] : []), stL, stR, SL, SR); paginate();
+        at = pages.findIndex(p => p.note === note); if (two) at -= at % 2; rest(); cur = null; busy = false;
+      }
+      /* no mouse, no hover: the page lifts once by itself when the book comes into view */
+      if (matchMedia("(hover: none)").matches && !calm && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver(s => { if (!s.some(x => x.isIntersecting)) return; io.disconnect(); setTimeout(() => { if (at) return; lift(1, .2); setTimeout(() => lift(0), 750); }, 500); }, { threshold: .6 }); io.observe(book);
+      }
+      book.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden"; }, true);
+      build(); let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth !== w0) { w0 = innerWidth; build(); } });
+      if (document.fonts) document.fonts.ready.then(() => { if (!busy && !cur) build(); });
+      return { go, build, pose: t => { const c = cur || begin(1); c.t = t; pose(c.L, t); }, info: () => ({ at, pages: pages.length, toc: pages.filter(p => p.note < 0).length, per: notes.map((n, i) => pages.filter(p => p.note === i && p.el.length).length), W, H }) };
     }
+    const showNotes = n => realBook(document.getElementById("notes"), n, u => "/api/img?src=" + encodeURIComponent(u));
     fetch("/api/notes").then(r => { if (!r.ok) throw 0; return r.text(); }).then(h => {
       const n = parseNotes(h); if (!n.length) throw 0; showNotes(n);
     }).catch(() => {
