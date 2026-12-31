@@ -109,6 +109,7 @@
     .sheet h3 { font-size: 24px; font-weight: 500; line-height: 1.28; text-align: center; margin: 0 0 16px; text-wrap: balance; }
     .sheet p { color: inherit; font-size: 17px; line-height: 1.55; margin: 0 0 10px; text-align: justify; hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 8 3 3; overflow-wrap: anywhere; }
     .sheet p.more { text-align-last: justify; margin-bottom: 0; }
+    .sheet p.pt { position: relative; padding-left: 24px; text-align: left; hyphens: manual; -webkit-hyphens: manual; margin-bottom: 8px; } .sheet p.pt.more { text-align-last: auto; } .sheet p.pt:not(.cont)::before { content: "\2192"; position: absolute; left: 0; top: 0; color: var(--gold); font-size: .85em; line-height: 1.82; }
     .sheet p.center { text-align: center; } .sheet p b { font-weight: 600; }
     .sheet .pic { display: block; max-width: 100%; max-height: 300px; margin: 14px auto; border-radius: 5px; }
     .sheet .num { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 13px; opacity: .6; }
@@ -137,6 +138,7 @@
     .sheet .toclist { display: block; }
     .sheet .row { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 6px 6px; font: inherit; font-size: 16.5px; line-height: 1.3; text-align: left; color: inherit; background: none; border: 0; border-radius: 4px; cursor: inherit; }
     .sheet .row:hover, .sheet .row:focus-visible { background: rgba(200,150,70,.16); outline: none; }
+    .sheet .no { color: var(--gold); font-variant-numeric: tabular-nums; } .sheet .row .no { flex: 0 0 22px; text-align: right; }
     .sheet .row .nm { flex: 0 1 auto; text-wrap: balance; } .sheet .row .dots { flex: 1 1 16px; min-width: 16px; border-bottom: 1.5px dotted currentColor; opacity: .4; } .sheet .row .pg { color: var(--gold); font-variant-numeric: tabular-nums; }
     .sheet .open.title h3 { font-size: 34px; } .sheet .open em { font-style: italic; font-size: 17px; opacity: .8; }
     .bk.one .row { font-size: 15.5px; line-height: 1.22; padding: 5px 4px; } .bk.one .toclist { margin: 0 -6px; } .bk.one h3 { margin-bottom: 12px; font-size: 22px; }
@@ -940,9 +942,10 @@
       let hits = [], two, W, H, PW, pages = [], at = 0, step = 2, busy = false, cur = null, SL, SR, sl, sr, stL, stR;
 
       /* ---------- the pages: every note is cut into pages of one fixed size ---------- */
-      const block = (l, title) => {
+      const isPt = l => /^\s*[\u2022\u2192]\s/.test(l.map(r => r.t).join(""));   /* a line that starts with a dot or an arrow is a point */
+      const block = (l, title, pt, cont) => {
         if (l[0].img) { const im = mk("img", "pic"); im.referrerPolicy = "no-referrer"; im.draggable = false; im.alt = title; im.src = imgSrc(l[0].img); return im; }
-        const p = mk("p"), all = l.map(r => r.t).join(""); if (all.includes("\u2192") && all.length < 70) p.className = "center";
+        const p = mk("p"), all = l.map(r => r.t).join(""); if (pt) { p.className = cont ? "pt cont" : "pt"; if (!cont) l = l.map((r, i) => i ? r : { t: r.t.replace(/^\s*[\u2022\u2192]\s+/, ""), b: r.b }); } else if (all.includes("\u2192") && all.length < 70) p.className = "center";
         l.forEach(r => p.appendChild(r.b ? mk("b", "", r.t) : document.createTextNode(r.t))); return p;
       };
       const words = l => l.flatMap(r => r.t.split(/(?<=\s)/).map(t => ({ t, b: r.b })));
@@ -957,14 +960,15 @@
           const push = e => { box.appendChild(e); pg.push(e); }, turn = () => { out.push(pg); pg = []; box.replaceChildren(); };
           if (first) push(first);
           els.slice().forEach(function add(l) {
-            const e = block(l.line, l.title); if (l.line[0].img) { e.style.height = Math.min(300, PW * .56) + "px"; e.style.width = "auto"; }
+            const pt = l.pt || isPt(l.line), e = block(l.line, l.title, pt, l.pt); if (l.line[0].img) { e.style.height = Math.min(300, PW * .56) + "px"; e.style.width = "auto"; }
             push(e); if (fits()) return;
             e.remove(); pg.pop();
             if (l.line[0].img) { turn(); push(e); return; }
+            if (pt && pg.length) { turn(); add(l); return; }   /* a point is never cut in two, it moves to the next page */
             const w = words(l.line); let a = 0, b = w.length;
-            while (a < b) { const m = (a + b + 1) >> 1, t = block(glue(w.slice(0, m)), l.title); box.appendChild(t); fits() ? a = m : b = m - 1; t.remove(); }
-            if (a > 9) { const t = block(glue(w.slice(0, a)), l.title); t.classList.add("more"); push(t); } else a = 0;
-            turn(); add({ line: glue(w.slice(a)), title: l.title });
+            while (a < b) { const m = (a + b + 1) >> 1, t = block(glue(w.slice(0, m)), l.title, pt, l.pt); box.appendChild(t); fits() ? a = m : b = m - 1; t.remove(); }
+            if (a > 9) { const t = block(glue(w.slice(0, a)), l.title, pt, l.pt); t.classList.add("more"); push(t); } else a = 0;
+            turn(); add({ line: glue(w.slice(a)), title: l.title, pt: pt && (a > 0 || l.pt) });
           });
           out.push(pg); return out;
         };
@@ -974,13 +978,13 @@
           if (two && plain.length === 1 && h) {
             /* a short note: number and title on the left page, the text on the right one */
             const o = mk("div", "open"); o.append(mk("i", "", String(i + 1)), mk("s"), h); pages.push({ note: i, el: [o] }, { note: i, el: plain[0], mid: true });
-          } else { const f = flow(els, h); f.forEach(el => pages.push({ note: i, el })); if (two && f.length % 2) pages.push({ note: i, el: [] }); }
+          } else { if (h) h.prepend(mk("span", "no", i + 1 + "."), " "); const f = flow(els, h); f.forEach(el => pages.push({ note: i, el })); if (two && f.length % 2) pages.push({ note: i, el: [] }); }
         });
         /* the table of contents goes in front. Its lines jump to the note. */
         const list = [], rows = []; let open = mk("div", "toclist"), head = mk("h3", "", "Contents");
         const start = first => { box.replaceChildren(); open = mk("div", "toclist"); if (first) box.appendChild(head); box.appendChild(open); list.push(first ? [head, open] : [open]); };
         start(true);
-        notes.forEach((n, i) => { const b = mk("button", "row"); b.type = "button"; b.dataset.go = i; b.append(mk("span", "nm", n.title || "Note " + (i + 1)), mk("span", "dots"), mk("span", "pg")); open.appendChild(b); if (!fits()) { b.remove(); start(false); open.appendChild(b); } rows.push(b); });
+        notes.forEach((n, i) => { const b = mk("button", "row"); b.type = "button"; b.dataset.go = i; b.append(mk("span", "no", i + 1 + "."), mk("span", "nm", n.title || "Note " + (i + 1)), mk("span", "dots"), mk("span", "pg")); open.appendChild(b); if (!fits()) { b.remove(); start(false); open.appendChild(b); } rows.push(b); });
         let front = list.map(el => ({ note: -1, el }));
         if (two && front.length % 2) { const c = mk("div", "open title"); c.append(mk("h3", "", "Things I Learned Recently"), mk("s"), mk("em", "", "Ankit Thapa")); front.length === 1 ? front.unshift({ note: -1, el: [c], bare: true }) : front.push({ note: -1, el: [] }); }
         rows.forEach((b, i) => { b.lastChild.textContent = front.length + pages.findIndex(p => p.note === i) + 1; });
