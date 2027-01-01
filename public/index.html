@@ -96,7 +96,7 @@
     /* paper colors: page, ink, gold, page edges */
     .bk { --paper: #efe4cd; --ink: #2b2118; --gold: #a8752a; --edge1: #d9ccb0; --edge2: #b5a687; }
     .bk { position: relative; width: var(--W); height: var(--H); left: 50%; margin-left: calc(var(--W) / -2); perspective: 2600px; perspective-origin: 50% 40%; outline: none; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-    .bk .cover { position: absolute; inset: -9px -12px -11px; border-radius: 9px; background: #1b130d; box-shadow: 0 30px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(230,195,126,.16); }
+    .bk .cover { position: absolute; inset: -9px -12px -11px; border-radius: 9px; background: #16245c; box-shadow: 0 30px 60px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.14); }
     .bk .stack { position: absolute; top: 2px; bottom: -4px; width: 9px; background: repeating-linear-gradient(90deg, var(--edge1) 0 1px, var(--edge2) 1px 2px); }
     .bk .stack.l { right: 100%; border-radius: 3px 0 0 4px; } .bk .stack.r { left: 100%; border-radius: 0 3px 4px 0; }
     .bk .side { position: absolute; top: 0; height: 100%; width: var(--PW); overflow: hidden; }
@@ -124,6 +124,16 @@
     .leaf .f { position: absolute; top: 0; left: 0; height: 100%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .leaf .f.b { transform: rotateY(180deg); }
     .leaf .f u { position: absolute; inset: 0; display: block; }
+    /* the closed book: a cover that opens by itself when the book is scrolled into view */
+    .bk .lid { position: absolute; z-index: 5; top: -9px; left: 50%; width: calc(var(--PW) + 12px); height: calc(var(--H) + 20px); padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: center; cursor: pointer; transform-style: preserve-3d; transform-origin: 0 50%; }
+    .bk .lid > span { position: absolute; inset: 0; display: block; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .bk .lid .out { border-radius: 3px 9px 9px 3px; background: radial-gradient(80% 80% at 50% 42%, #23357c 0, #0c1538 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+    .bk .lid .out::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.45) 0, rgba(0,0,0,.1) 3.5%, rgba(255,255,255,.16) 5%, rgba(0,0,0,.28) 6.5%, transparent 10%); }
+    .bk .lid svg { display: block; width: 100%; height: 100%; font-family: "Newsreader", Georgia, serif; }
+    .bk .lid .ins { transform: rotateY(180deg); border-radius: 9px 0 0 9px; background: #16245c; } .bk .lid .ins .sheet { left: 12px; top: 9px; }
+    .bk.shut { cursor: pointer; } .bk.shut .side.l, .bk.shut .stack.l { visibility: hidden; } .bk.shut .cover { left: calc(50% - 7px); border-radius: 5px 9px 9px 5px; }
+    .bk.one .lid { top: 0; left: 0; width: 100%; height: 100%; } .bk.one .lid .out { border-radius: 4px; }
+    .turn { transition: opacity .4s; } .turn.off { opacity: 0; visibility: hidden; }
     .shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
     .side.r .shade { background: linear-gradient(90deg, rgba(0,0,0,.7), rgba(0,0,0,.25) 55%, transparent); } .side.l .shade { background: linear-gradient(270deg, rgba(0,0,0,.7), rgba(0,0,0,.25) 55%, transparent); }
     .bk.one .side.l, .bk.one .stack.l { display: none; } .bk.one { overflow: hidden; border-radius: 4px; } .bk.one .sheet { padding: 30px 22px 44px 30px; }
@@ -939,7 +949,7 @@
       back.type = fwd.type = toc.type = "button"; midb.append(toc, where); toc.title = "Go to the contents"; book.tabIndex = 0; where.setAttribute("aria-live", "polite");
       book.setAttribute("role", "group"); book.setAttribute("aria-label", "Notes book, use the arrow keys to turn pages");
       bar.append(back, midb, fwd); host.append(bar, book);
-      let hits = [], two, W, H, PW, pages = [], at = 0, step = 2, busy = false, cur = null, SL, SR, sl, sr, stL, stR;
+      let hits = [], two, W, H, PW, pages = [], at = 0, step = 2, busy = false, cur = null, SL, SR, sl, sr, stL, stR, shut = true, lid = null;
 
       /* ---------- the pages: every note is cut into pages of one fixed size ---------- */
       const isPt = l => /^\s*[\u2022\u2192]\s/.test(l.map(r => r.t).join(""));   /* a line that starts with a dot or an arrow is a point */
@@ -984,10 +994,13 @@
         const list = [], rows = []; let open = mk("div", "toclist"), head = mk("h3", "", "Contents");
         const start = first => { box.replaceChildren(); open = mk("div", "toclist"); if (first) box.appendChild(head); box.appendChild(open); list.push(first ? [head, open] : [open]); };
         start(true);
-        notes.forEach((n, i) => { const b = mk("button", "row"); b.type = "button"; b.dataset.go = i; b.append(mk("span", "no", i + 1 + "."), mk("span", "nm", n.title || "Note " + (i + 1)), mk("span", "dots"), mk("span", "pg")); open.appendChild(b); if (!fits()) { b.remove(); start(false); open.appendChild(b); } rows.push(b); });
+        notes.forEach((n, i) => { const b = mk("button", "row"); b.type = "button"; b.dataset.go = i; b.append(mk("span", "no", i + 1 + "."), mk("span", "nm", n.title || "Note " + (i + 1)), mk("span", "dots"), mk("span", "pg", "00")); open.appendChild(b); if (!fits()) { b.remove(); start(false); open.appendChild(b); } rows.push(b); });
         let front = list.map(el => ({ note: -1, el }));
-        if (two && front.length % 2) { const c = mk("div", "open title"); c.append(mk("h3", "", "Things I Learned Recently"), mk("s"), mk("em", "", "Ankit Thapa")); front.length === 1 ? front.unshift({ note: -1, el: [c], bare: true }) : front.push({ note: -1, el: [] }); }
+        if (two && front.length % 2) { const c = mk("div", "open title"); c.append(mk("h3", "", COVER.join(" ")), mk("s"), mk("em", "", AUTHOR)); front.length === 1 ? front.unshift({ note: -1, el: [c], bare: true }) : front.push({ note: -1, el: [] }); }
         rows.forEach((b, i) => { b.lastChild.textContent = front.length + pages.findIndex(p => p.note === i) + 1; });
+        /* "The End" is always the very last page, however many notes there are */
+        const fin = mk("div", "open"), tail = pages[pages.length - 1]; fin.append(mk("h3", "", "The End"), mk("s"));
+        if (two && tail && !tail.el.length) tail.el = [fin]; else { if (two) pages.push({ note: N - 1, el: [] }); pages.push({ note: N - 1, el: [fin] }); }
         pages = front.concat(pages); test.remove();
       }
       const sheet = (k, side) => {
@@ -998,6 +1011,7 @@
 
       /* ---------- the turning page: a strip-by-strip bend, like paper ---------- */
       const NS = 18;
+  const OPEN = 1000;     /* milliseconds: how long the cover takes to open */
   const TURN = 1495, HOLD = 235;     /* milliseconds: one page turn, and how long the hand holds the page after a click */
       function makeLeaf(front, backK) {
         const leaf = mk("div", "leaf"), f = sheet(front, "R"), b = sheet(backK, "L"), sw = PW / NS, st = []; let into = leaf;
@@ -1062,7 +1076,7 @@
       let peek = null, grab = null, want = 0, over = null;
       const drops = () => { if (peek) { const c = peek.c; peek = null; settle(c, false); } };
       function lift(d, big) {
-        want = d; if (calm || busy || grab) return;
+        want = d; if (calm || busy || grab || shut) return;
         if (!peek) { if (!d || !can(d) || cur) return; peek = { c: begin(d), run: false }; }
         const p = peek; p.to = d === p.c.d ? (big || .12) : 0; if (p.run) return; p.run = true;
         (function f() {
@@ -1073,12 +1087,12 @@
           if (Math.abs(p.to - n) < .001) { p.run = false; return; } requestAnimationFrame(f);
         })();
       }
-      function go(d, from) { if (peek && peek.c.d !== d) drops(); if (busy || (cur && !peek) || !can(d)) return; if (calm) { at += d * step; rest(); return; } const c = peek ? peek.c : begin(d); if (from && two) takeBy(c, from); run(c, d > 0 ? 1 : 0, TURN); }
+      function go(d, from) { if (shut) return openBook(); if (peek && peek.c.d !== d) drops(); if (busy || (cur && !peek) || !can(d)) return; if (calm) { at += d * step; rest(); return; } const c = peek ? peek.c : begin(d); if (from && two) takeBy(c, from); run(c, d > 0 ? 1 : 0, TURN); }
   const takeBy = (c, p) => { const el = mk("div", "hand" + (c.d < 0 ? " l" : "")); c.hand = { el, x: p.x, y: p.y }; el.style.transform = "translate(" + p.x + "px," + p.y + "px)"; book.appendChild(el); hand(""); book.classList.add("auto"); };
-      function jump(k, from) { if (two) k -= k % 2; drops(); if (busy || cur || k === at) return; if (calm) { at = k; rest(); return; } const c = begin(k > at ? 1 : -1, k); if (from && two) takeBy(c, from); run(c, k > at ? 1 : 0, TURN); }
+      function jump(k, from) { if (shut) return openBook(); if (two) k -= k % 2; drops(); if (busy || cur || k === at) return; if (calm) { at = k; rest(); return; } const c = begin(k > at ? 1 : -1, k); if (from && two) takeBy(c, from); run(c, k > at ? 1 : 0, TURN); }
       const toNote = (n, from) => jump(pages.findIndex(p => p.note === n), from);
       toc.onclick = () => jump(0);
-      book.addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) toNote(+b.dataset.go); });
+      book.addEventListener("click", e => { if (shut) return openBook(); const b = e.target.closest("[data-go]"); if (b) toNote(+b.dataset.go); });
       back.onclick = () => go(-1); fwd.onclick = () => go(1);
       book.addEventListener("keydown", e => { if (e.key === "ArrowRight") { go(1); e.preventDefault(); } if (e.key === "ArrowLeft") { go(-1); e.preventDefault(); } });
 
@@ -1087,8 +1101,9 @@
       const hit = e => { const o = book.getBoundingClientRect(), x = e.clientX - o.left, y = e.clientY - o.top, h = hits.find(h => x >= h.l && x <= h.r && y >= h.t && y <= h.b); return h ? h.n : -1; };
       const hand = c => ["go-r", "go-l", "tap"].forEach(k => book.classList.toggle(k, k === c));
       book.addEventListener("pointerleave", () => { over = null; if (!grab) { hand(""); lift(0); } });
-      book.addEventListener("pointerdown", e => { if (busy || calm || e.button) return; const p = part(e); grab = { x: e.clientX, y: e.clientY, d: p.d, id: e.pointerId, moved: false, v: 0, lx: e.clientX, lt: e.timeStamp, touch: e.pointerType !== "mouse" }; if (!grab.touch && hit(e) < 0 && can(p.d)) book.classList.add(p.d > 0 ? "pinch-r" : "pinch-l"); });
+      book.addEventListener("pointerdown", e => { if (shut || busy || calm || e.button) return; const p = part(e); grab = { x: e.clientX, y: e.clientY, d: p.d, id: e.pointerId, moved: false, v: 0, lx: e.clientX, lt: e.timeStamp, touch: e.pointerType !== "mouse" }; if (!grab.touch && hit(e) < 0 && can(p.d)) book.classList.add(p.d > 0 ? "pinch-r" : "pinch-l"); });
       book.addEventListener("pointermove", e => {
+        if (shut) return;
         if (e.pointerType === "mouse") over = { clientX: e.clientX, clientY: e.clientY };
     if (!grab) { if (e.pointerType === "mouse") { const d = part(e).d, h = !busy && hit(e) >= 0; hand(h ? "tap" : can(d) ? (d > 0 ? "go-r" : "go-l") : ""); lift(h ? 0 : d); } return; }
         const dx = e.clientX - grab.x, dy = e.clientY - grab.y;
@@ -1105,20 +1120,46 @@
       };
       book.addEventListener("pointerup", drop); book.addEventListener("pointercancel", drop);
 
+      /* ---------- the cover: closed at first, opens once the middle of the book is well inside the window ---------- */
+      /* the cover. Change the title or the name here; the title has three lines */
+      const COVER = ["Learning Everything", "Except What", "I Should"], AUTHOR = "Ankit Thapa";
+      const WIDE = '<g transform="translate(96.0 76.0) rotate(-8) scale(0.95)" stroke="#ffc94d"><ellipse cx="0" cy="6" rx="27" ry="17" fill="#ffc94d" stroke="none"/><path d="M-9 -10Q-14 6 -9 22M4 -11Q-1 6 4 23M16 -8Q12 6 16 19" stroke="#16245c" stroke-width="5"/><ellipse cx="0" cy="6" rx="27" ry="17"/><path d="M-4 -11C-26 -42 -38 -22 -8 -10M4 -11C8 -46 32 -34 8 -10M27 6L34 6M-24 -2C-32 -10 -34 -14 -33 -20M-22 -4C-27 -14 -26 -18 -23 -24"/><circle cx="-19" cy="4" r="2.4" fill="#ffc94d" stroke="none"/></g><g transform="translate(184.0 78.0) rotate(6) scale(0.95)" stroke="#4fe0c0"><path d="M-15 17C-5 12 6 22 15 15L22 30H-22Z" fill="#fff" stroke="none"/><path d="M-7 -32V-10L-25 27Q-27 33 -20 33H20Q27 33 25 27L7 -10V-32M-11 -32H11"/><circle cx="-4" cy="8" r="2.6"/><circle cx="5" cy="0" r="2"/><circle cx="2" cy="-16" r="1.6"/></g><g transform="translate(268.0 76.0) rotate(0) scale(0.9)" stroke="#b79bff"><path d="M6 -30C-22 -26 -32 2 -16 20C-2 36 22 32 32 14C14 20 -2 10 -2 -8C-2 -18 2 -26 6 -30Z" fill="#b79bff" stroke="none"/><path d="M16 -18H27L16 -6H27M33 -36H41L33 -27H41"/></g><g transform="translate(394.0 84.0) rotate(-6) scale(1.05)" stroke="#6cc4ff"><path d="M-44 6C-34 -16 -8 -20 12 -12C26 -7 34 0 42 -4C46 -14 54 -16 58 -16C55 -8 54 -4 50 2C56 6 58 10 58 16C50 16 44 12 41 7C28 18 -22 24 -44 6Z" fill="#16245c"/><path d="M-6 -17C-4 -32 4 -40 12 -42C9 -30 12 -20 16 -11" fill="#16245c"/><path d="M-40 8C-24 18 4 17 20 12C6 8 -14 10 -40 8Z" fill="#fff" stroke="none"/><ellipse cx="-24" cy="-4" rx="7" ry="3.4" fill="#fff" stroke="none" transform="rotate(-14 -24 -4)"/><path d="M-12 14C-10 26 -2 32 6 32C6 24 2 18 -2 15" fill="#16245c"/></g><g transform="translate(90.0 172.0) rotate(0) scale(0.9)" stroke="#ffe066"><path d="M-26 -24C-24 8 0 26 30 20C32 18 32 14 30 12C10 12 -10 -2 -17 -27Z" fill="#fff" stroke="none"/><path d="M-26 -24L-24 -34L-18 -34L-17 -27M-20 -14C-14 8 4 18 28 16"/></g><g transform="translate(176.0 172.0) rotate(0) scale(0.95)" stroke="#ff8a66"><path d="M-32 -14L0 -33L32 -14Z" stroke="#fff"/><path d="M-27 -8H27M-22 -8V20M-8 -8V20M8 -8V20M22 -8V20M-28 20H28M-33 28H33"/></g><g transform="translate(266.0 170.0) rotate(0) scale(0.95)" stroke="#ff8fc0"><path d="M-14 34V18C-30 8 -30 -32 2 -33C24 -33 30 -14 27 -4L33 8L26 10V20C26 24 20 25 12 23V34"/><path d="M0 -3C4 -3 5 -9 0 -10C-8 -11 -11 0 -3 5C8 10 17 -2 11 -13C4 -24 -15 -20 -17 -5" stroke="#fff"/></g><g transform="translate(352.0 170.0) rotate(0) scale(0.9)" stroke="#9fe06a"><circle r="17"/><path d="M-15 8C-44 20 -40 4 -16 -6M15 -8C44 -20 40 -4 16 6C4 12 -8 14 -15 8"  stroke="#fff"/></g><g transform="translate(440.0 172.0) rotate(12) scale(0.75)" stroke="#ffb03d"><ellipse cx="0" cy="0" rx="19" ry="28" stroke="#fff" stroke-width="5"/></g><g transform="translate(94.0 440.0) rotate(0) scale(0.9)" stroke="#8be07a"><path d="M-4 40L-3 8M5 40L4 8M0 20L-12 6M1 16L13 2"/><path d="M-12 10C-34 10 -36 -12 -20 -16C-20 -38 8 -44 14 -28C34 -32 40 -4 22 2C18 12 -2 14 -12 10Z"/><path d="M-16 40H18"/><circle cx="-8" cy="-14" r="2.6" fill="#fff" stroke="none"/><circle cx="10" cy="-12" r="2.6" fill="#fff" stroke="none"/><circle cx="2" cy="-26" r="2.6" fill="#fff" stroke="none"/></g><g transform="translate(182.0 450.0) rotate(0) scale(0.88)" stroke="#ffc94d"><path d="M-4 44L-2 -14C-10 -14 -26 -10 -28 -18C-28 -26 -10 -30 -2 -36L2 -46M8 -36L11 -46M-2 -36C4 -38 10 -36 14 -30C20 -12 24 20 28 44M14 -32L26 -38L20 -26"/><circle cx="2" cy="-47" r="2.6" fill="#fff" stroke="none"/><circle cx="11" cy="-47" r="2.6" fill="#fff" stroke="none"/><circle cx="-2" cy="-26" r="2" fill="#ffc94d" stroke="none"/><path d="M5 -8L12 -10L13 -2L6 0ZM6 10L15 8L17 17L7 19ZM6 28L18 26L20 36L7 38Z" fill="#fff" stroke="none"/></g><g transform="translate(266.0 438.0) rotate(-4) scale(0.9)" stroke="#ff7d7d"><path d="M-29 -2H29V30H-29ZM-13 -2V-30H13V-2"/><path d="M-6 -17L-1 -11L7 -23" stroke="#fff"/><path d="M-18 -2H18" stroke-width="4.5"/><path d="M0 9L2.6 14.500L8.5 15.200L4.2 19.200L5.3 25L0 22L-5.3 25L-4.2 19.200L-8.5 15.200L-2.6 14.500Z" fill="#fff" stroke="none"/></g><g transform="translate(352.0 440.0) rotate(6) scale(0.86)" stroke="#6cc4ff"><rect x="-36" y="-27" width="72" height="54" rx="6"/><path d="M-36 -14H36"/><circle cx="-28" cy="-20.5" r="2" fill="#fff" stroke="none"/><circle cx="-20" cy="-20.5" r="2" fill="#fff" stroke="none"/><path d="M-12 -3L-21 6L-12 15M12 -3L21 6L12 15M4 -6L-4 18" stroke="#fff"/></g><g transform="translate(438.0 438.0) rotate(8) scale(0.9)" stroke="#c9a4ff"><circle cx="0" cy="-22" r="11"/><path d="M-10 -9H10M-6 -9C-5 8 -10 16 -16 24H16C10 16 5 8 6 -9M-20 24H20V34H-20Z"/></g><g transform="translate(98.0 536.0) rotate(0) scale(0.82)" stroke="#ff8fc0"><path d="M-14 -4C-18 -30 20 -36 22 -8C23 8 8 12 6 24C4 36 -12 36 -13 24M-5 -6C-6 -20 12 -22 12 -7C12 2 2 2 1 12"/><path d="M-28 -18C-34 -8 -34 6 -28 16M-38 -24C-47 -10 -47 8 -38 22" stroke="#fff"/></g><g transform="translate(186.0 542.0) rotate(0) scale(0.82)" stroke="#4fe0c0"><path d="M0 -30V28M-16 30H16M-27 -20L27 -20M-27 -20L-38 6H-16ZM27 -20L16 6H38Z"/><path d="M-38 6A11 9 0 0 0 -16 6ZM16 6A11 9 0 0 0 38 6Z" fill="#fff" stroke="none"/><circle cy="-31" r="3"/></g><g transform="translate(266.0 530.0) rotate(8) scale(0.72)" stroke="#ffb36b"><path d="M-20 -32H20M-20 32H20M-15 -32C-15 -12 -3 -8 -3 0C-3 8 -15 12 -15 32M15 -32C15 -12 3 -8 3 0C3 8 15 12 15 32"/><path d="M-10 29C-8 18 8 18 10 29ZM-9 -14H9C6 -8 2 -6 0 -2C-2 -6 -6 -8 -9 -14Z" fill="#fff" stroke="none"/></g><g transform="translate(350.0 538.0) rotate(0) scale(0.86)" stroke="#7ad0ff"><ellipse rx="33" ry="12"/><ellipse rx="33" ry="12" transform="rotate(60)"/><ellipse rx="33" ry="12" transform="rotate(120)"/><circle r="5" fill="#fff" stroke="none"/></g><g transform="translate(438.0 536.0) rotate(8) scale(0.86)" stroke="#ff6f7d"><path d="M0 26C-44 0 -28 -32 -4 -20L0 -16L4 -20C28 -32 44 0 0 26Z"/><path d="M-22 0H-8L-3 -10L4 10L9 0H22" stroke="#fff"/></g>';
+      const TALL = '<g transform="translate(70.0 60.0) rotate(-8) scale(0.9)" stroke="#ffc94d"><ellipse cx="0" cy="6" rx="27" ry="17" fill="#ffc94d" stroke="none"/><path d="M-9 -10Q-14 6 -9 22M4 -11Q-1 6 4 23M16 -8Q12 6 16 19" stroke="#16245c" stroke-width="5"/><ellipse cx="0" cy="6" rx="27" ry="17"/><path d="M-4 -11C-26 -42 -38 -22 -8 -10M4 -11C8 -46 32 -34 8 -10M27 6L34 6M-24 -2C-32 -10 -34 -14 -33 -20M-22 -4C-27 -14 -26 -18 -23 -24"/><circle cx="-19" cy="4" r="2.4" fill="#ffc94d" stroke="none"/></g><g transform="translate(154.0 62.0) rotate(6) scale(0.85)" stroke="#4fe0c0"><path d="M-15 17C-5 12 6 22 15 15L22 30H-22Z" fill="#fff" stroke="none"/><path d="M-7 -32V-10L-25 27Q-27 33 -20 33H20Q27 33 25 27L7 -10V-32M-11 -32H11"/><circle cx="-4" cy="8" r="2.6"/><circle cx="5" cy="0" r="2"/><circle cx="2" cy="-16" r="1.6"/></g><g transform="translate(268.0 68.0) rotate(-6) scale(1)" stroke="#6cc4ff"><path d="M-44 6C-34 -16 -8 -20 12 -12C26 -7 34 0 42 -4C46 -14 54 -16 58 -16C55 -8 54 -4 50 2C56 6 58 10 58 16C50 16 44 12 41 7C28 18 -22 24 -44 6Z" fill="#16245c"/><path d="M-6 -17C-4 -32 4 -40 12 -42C9 -30 12 -20 16 -11" fill="#16245c"/><path d="M-40 8C-24 18 4 17 20 12C6 8 -14 10 -40 8Z" fill="#fff" stroke="none"/><ellipse cx="-24" cy="-4" rx="7" ry="3.4" fill="#fff" stroke="none" transform="rotate(-14 -24 -4)"/><path d="M-12 14C-10 26 -2 32 6 32C6 24 2 18 -2 15" fill="#16245c"/></g><g transform="translate(66.0 150.0) rotate(0) scale(0.85)" stroke="#b79bff"><path d="M6 -30C-22 -26 -32 2 -16 20C-2 36 22 32 32 14C14 20 -2 10 -2 -8C-2 -18 2 -26 6 -30Z" fill="#b79bff" stroke="none"/><path d="M16 -18H27L16 -6H27M33 -36H41L33 -27H41"/></g><g transform="translate(150.0 152.0) rotate(0) scale(0.85)" stroke="#ff8a66"><path d="M-32 -14L0 -33L32 -14Z" stroke="#fff"/><path d="M-27 -8H27M-22 -8V20M-8 -8V20M8 -8V20M22 -8V20M-28 20H28M-33 28H33"/></g><g transform="translate(230.0 150.0) rotate(0) scale(0.85)" stroke="#ff8fc0"><path d="M-14 34V18C-30 8 -30 -32 2 -33C24 -33 30 -14 27 -4L33 8L26 10V20C26 24 20 25 12 23V34"/><path d="M0 -3C4 -3 5 -9 0 -10C-8 -11 -11 0 -3 5C8 10 17 -2 11 -13C4 -24 -15 -20 -17 -5" stroke="#fff"/></g><g transform="translate(308.0 152.0) rotate(12) scale(0.65)" stroke="#ffb03d"><ellipse cx="0" cy="0" rx="19" ry="28" stroke="#fff" stroke-width="5"/></g><g transform="translate(72.0 392.0) rotate(0) scale(0.82)" stroke="#8be07a"><path d="M-4 40L-3 8M5 40L4 8M0 20L-12 6M1 16L13 2"/><path d="M-12 10C-34 10 -36 -12 -20 -16C-20 -38 8 -44 14 -28C34 -32 40 -4 22 2C18 12 -2 14 -12 10Z"/><path d="M-16 40H18"/><circle cx="-8" cy="-14" r="2.6" fill="#fff" stroke="none"/><circle cx="10" cy="-12" r="2.6" fill="#fff" stroke="none"/><circle cx="2" cy="-26" r="2.6" fill="#fff" stroke="none"/></g><g transform="translate(152.0 400.0) rotate(0) scale(0.8)" stroke="#ffc94d"><path d="M-4 44L-2 -14C-10 -14 -26 -10 -28 -18C-28 -26 -10 -30 -2 -36L2 -46M8 -36L11 -46M-2 -36C4 -38 10 -36 14 -30C20 -12 24 20 28 44M14 -32L26 -38L20 -26"/><circle cx="2" cy="-47" r="2.6" fill="#fff" stroke="none"/><circle cx="11" cy="-47" r="2.6" fill="#fff" stroke="none"/><circle cx="-2" cy="-26" r="2" fill="#ffc94d" stroke="none"/><path d="M5 -8L12 -10L13 -2L6 0ZM6 10L15 8L17 17L7 19ZM6 28L18 26L20 36L7 38Z" fill="#fff" stroke="none"/></g><g transform="translate(230.0 390.0) rotate(-4) scale(0.82)" stroke="#ff7d7d"><path d="M-29 -2H29V30H-29ZM-13 -2V-30H13V-2"/><path d="M-6 -17L-1 -11L7 -23" stroke="#fff"/><path d="M-18 -2H18" stroke-width="4.5"/><path d="M0 9L2.6 14.500L8.5 15.200L4.2 19.200L5.3 25L0 22L-5.3 25L-4.2 19.200L-8.5 15.200L-2.6 14.500Z" fill="#fff" stroke="none"/></g><g transform="translate(308.0 390.0) rotate(8) scale(0.82)" stroke="#c9a4ff"><circle cx="0" cy="-22" r="11"/><path d="M-10 -9H10M-6 -9C-5 8 -10 16 -16 24H16C10 16 5 8 6 -9M-20 24H20V34H-20Z"/></g><g transform="translate(68.0 480.0) rotate(0) scale(0.75)" stroke="#ffe066"><path d="M-26 -24C-24 8 0 26 30 20C32 18 32 14 30 12C10 12 -10 -2 -17 -27Z" fill="#fff" stroke="none"/><path d="M-26 -24L-24 -34L-18 -34L-17 -27M-20 -14C-14 8 4 18 28 16"/></g><g transform="translate(152.0 484.0) rotate(6) scale(0.74)" stroke="#6cc4ff"><rect x="-36" y="-27" width="72" height="54" rx="6"/><path d="M-36 -14H36"/><circle cx="-28" cy="-20.5" r="2" fill="#fff" stroke="none"/><circle cx="-20" cy="-20.5" r="2" fill="#fff" stroke="none"/><path d="M-12 -3L-21 6L-12 15M12 -3L21 6L12 15M4 -6L-4 18" stroke="#fff"/></g><g transform="translate(234.0 484.0) rotate(0) scale(0.72)" stroke="#4fe0c0"><path d="M0 -30V28M-16 30H16M-27 -20L27 -20M-27 -20L-38 6H-16ZM27 -20L16 6H38Z"/><path d="M-38 6A11 9 0 0 0 -16 6ZM16 6A11 9 0 0 0 38 6Z" fill="#fff" stroke="none"/><circle cy="-31" r="3"/></g><g transform="translate(312.0 478.0) rotate(0) scale(0.68)" stroke="#9fe06a"><circle r="17"/><path d="M-15 8C-44 20 -40 4 -16 -6M15 -8C44 -20 40 -4 16 6C4 12 -8 14 -15 8"  stroke="#fff"/></g><g transform="translate(72.0 560.0) rotate(0) scale(0.72)" stroke="#ff8fc0"><path d="M-14 -4C-18 -30 20 -36 22 -8C23 8 8 12 6 24C4 36 -12 36 -13 24M-5 -6C-6 -20 12 -22 12 -7C12 2 2 2 1 12"/><path d="M-28 -18C-34 -8 -34 6 -28 16M-38 -24C-47 -10 -47 8 -38 22" stroke="#fff"/></g><g transform="translate(134.0 560.0) rotate(-6) scale(0.6)" stroke="#ffb36b"><path d="M-20 -32H20M-20 32H20M-15 -32C-15 -12 -3 -8 -3 0C-3 8 -15 12 -15 32M15 -32C15 -12 3 -8 3 0C3 8 15 12 15 32"/><path d="M-10 29C-8 18 8 18 10 29ZM-9 -14H9C6 -8 2 -6 0 -2C-2 -6 -6 -8 -9 -14Z" fill="#fff" stroke="none"/></g><g transform="translate(246.0 560.0) rotate(0) scale(0.66)" stroke="#7ad0ff"><ellipse rx="33" ry="12"/><ellipse rx="33" ry="12" transform="rotate(60)"/><ellipse rx="33" ry="12" transform="rotate(120)"/><circle r="5" fill="#fff" stroke="none"/></g><g transform="translate(312.0 560.0) rotate(8) scale(0.72)" stroke="#ff6f7d"><path d="M0 26C-44 0 -28 -32 -4 -20L0 -16L4 -20C28 -32 44 0 0 26Z"/><path d="M-22 0H-8L-3 -10L4 10L9 0H22" stroke="#fff"/></g>';
+      const picture = () => {
+        const big = PW / H > .7, [w, m, x, y, bw, bh, size, first, gap, last] = big ? [502, 261, 52, 222, 418, 166, 43, 275, 46, 596] : [368, 190, 40, 202, 300, 140, 29, 247, 36, 606];
+        const say = (y, size, t, fill) => '<text x="' + m + '" y="' + y + '" font-size="' + size + '" text-anchor="middle" ' + fill + '>' + t + '</text>';
+        return '<svg viewBox="0 0 ' + w + ' 620" aria-hidden="true"><defs><linearGradient id="cvline"><stop offset="0" stop-color="#4fe0c0"/><stop offset=".35" stop-color="#6cc4ff"/><stop offset=".65" stop-color="#ff8fc0"/><stop offset="1" stop-color="#ffc94d"/></linearGradient></defs>' +
+          '<g fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + (big ? WIDE : TALL) + '</g>' +
+          '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="7" fill="#0a1130"/><rect x="' + (x + 7) + '" y="' + (y + 7) + '" width="' + (bw - 14) + '" height="' + (bh - 14) + '" rx="3" fill="none" stroke="url(#cvline)" stroke-width="1.3"/>' +
+          COVER.map((t, i) => say(first + i * gap, size, t, 'fill="#fff"')).join("") + say(last, big ? 21 : 19, AUTHOR, 'fill="#ffd27a" font-style="italic"') + '</svg>';
+      };
+      function close() {
+        lid = mk("button", "lid"); lid.type = "button"; lid.setAttribute("aria-label", "Open the book: " + COVER.join(" "));
+        const out = mk("span", "out"); out.innerHTML = picture(); lid.appendChild(out);
+        if (two) { const ins = mk("span", "ins"); ins.appendChild(sheet(0, "L")); ins.querySelectorAll("button").forEach(b => { b.tabIndex = -1; }); ins.setAttribute("aria-hidden", "true"); lid.appendChild(ins); book.style.transform = "translateX(" + -W / 4 + "px)"; }
+        SL.inert = SR.inert = true; book.classList.add("shut"); bar.classList.add("off"); book.appendChild(lid);
+      }
+      function unlock() { shut = false; lid = null; book.style.transform = ""; bar.classList.remove("off"); build(); if (matchMedia("(hover: none)").matches && !calm) setTimeout(() => { if (at || busy) return; lift(1, .2); setTimeout(() => lift(0), 750); }, 600); }
+      function openBook(now) {
+        if (!shut || busy) return; removeEventListener("scroll", look);
+        if (now || calm || !lid.animate) return unlock();
+        busy = true; const how = { duration: OPEN, easing: "cubic-bezier(.45,.05,.35,1)", fill: "forwards" };
+        if (two) book.animate([{ transform: "translateX(" + -W / 4 + "px)" }, { transform: "none" }], how).onfinish = e => e.target.cancel();
+        sr.animate([{ opacity: .9 }, { opacity: 0 }], how);
+        lid.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(-180deg)" }], how).onfinish = unlock;
+      }
+      function look() { const q = book.getBoundingClientRect(); if (q.bottom < 0) openBook(true); else if (q.top + q.height / 2 < innerHeight * .58) openBook(); }
+
       function build() {
         peek = null; const note = pages[at] ? pages[at].note : -1, vw = document.documentElement.clientWidth;
         two = vw > 860; step = two ? 2 : 1; W = two ? Math.min(980, vw - 90) : Math.min(host.clientWidth, 520); H = two ? 600 : 560; PW = two ? W / 2 : W;
         book.className = "bk" + (two ? "" : " one"); book.style.setProperty("--W", W + "px"); book.style.setProperty("--H", H + "px"); book.style.setProperty("--PW", PW + "px");
         SL = mk("div", "side l"); SR = mk("div", "side r"); sl = mk("div", "shade"); sr = mk("div", "shade"); stL = mk("div", "stack l"); stR = mk("div", "stack r");
         book.replaceChildren(...(two ? [mk("div", "cover")] : []), stL, stR, SL, SR); paginate();
-        at = pages.findIndex(p => p.note === note); if (two) at -= at % 2; rest(); cur = null; busy = false;
-      }
-      /* no mouse, no hover: the page lifts once by itself when the book comes into view */
-      if (matchMedia("(hover: none)").matches && !calm && "IntersectionObserver" in window) {
-        const io = new IntersectionObserver(s => { if (!s.some(x => x.isIntersecting)) return; io.disconnect(); setTimeout(() => { if (at) return; lift(1, .2); setTimeout(() => lift(0), 750); }, 500); }, { threshold: .6 }); io.observe(book);
+        at = pages.findIndex(p => p.note === note); if (two) at -= at % 2; rest(); cur = null; busy = false; if (shut) close();
       }
       book.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.style.visibility = "hidden"; }, true);
-      build(); let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth !== w0) { w0 = innerWidth; build(); } });
+      build(); setTimeout(() => { addEventListener("scroll", look, { passive: true }); look(); }, 600); let w0 = innerWidth; addEventListener("resize", () => { if (innerWidth !== w0) { w0 = innerWidth; build(); } });
       if (document.fonts) document.fonts.ready.then(() => { if (!busy && !cur) build(); });
       return { go, build, pose: t => { const c = cur || begin(1); c.t = t; pose(c.L, t); }, info: () => ({ at, pages: pages.length, toc: pages.filter(p => p.note < 0).length, per: notes.map((n, i) => pages.filter(p => p.note === i && p.el.length).length), W, H }) };
     }
